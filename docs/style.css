@@ -111,3 +111,15 @@ footer a { margin-left: 14px; }
   html { scroll-behavior: auto; }
   * { transition: none !important; }
 }
+
+.yours { padding: 72px 0 0; }
+.show { display: grid; grid-template-columns: 1.7fr 1fr; gap: 56px; align-items: center; margin-top: 56px; }
+.show img { border: 2px solid var(--ink); box-shadow: 12px 12px 0 var(--orange); }
+.show.flip img { order: 1; box-shadow: 12px 12px 0 var(--lime); }
+.show.flip { grid-template-columns: 1fr 1.7fr; }
+.show p { color: var(--soft); margin-top: 12px; }
+@media (max-width: 900px) {
+  .show, .show.flip { grid-template-columns: 1fr; gap: 32px; }
+  .show.flip img { order: 0; }
+  .show img { width: calc(100% - 12px); }
+}

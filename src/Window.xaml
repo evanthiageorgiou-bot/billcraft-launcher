@@ -148,6 +148,138 @@
       <Setter Property="LineHeight" Value="52"/>
       <Setter Property="LineStackingStrategy" Value="BlockLineHeight"/>
     </Style>
+
+    <Style x:Key="Tab" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="#BAC0B5"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="Body" CornerRadius="18" Padding="16,8" BorderThickness="1" BorderBrush="Transparent" Background="Transparent">
+              <ContentPresenter VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="White"/></Trigger>
+              <Trigger Property="IsChecked" Value="True"><Setter TargetName="Body" Property="Background" Value="#26FFFFFF"/><Setter Property="Foreground" Value="White"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Body" Property="BorderBrush" Value="White"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Field" TargetType="TextBox">
+      <Setter Property="Foreground" Value="#F4F5ED"/>
+      <Setter Property="CaretBrush" Value="#F4F5ED"/>
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TextBox">
+            <Border x:Name="Body" Background="#10140F" BorderBrush="#40FFFFFF" BorderThickness="1" CornerRadius="8" Padding="10,8"><ScrollViewer x:Name="PART_ContentHost"/></Border>
+            <ControlTemplate.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Body" Property="BorderBrush" Value="#AFE16F"/></Trigger></ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="PickerItem" TargetType="ComboBoxItem">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBoxItem">
+            <Border x:Name="Body" Padding="12,7"><ContentPresenter/></Border>
+            <ControlTemplate.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Body" Property="Background" Value="#3A5A24"/></Trigger></ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Picker" TargetType="ComboBox">
+      <Setter Property="Foreground" Value="#F4F5ED"/>
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="ItemContainerStyle" Value="{StaticResource PickerItem}"/>
+      <Setter Property="ItemsPanel"><Setter.Value><ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate></Setter.Value></Setter>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBox">
+            <Grid>
+              <Border x:Name="Body" Background="#10140F" BorderBrush="#40FFFFFF" BorderThickness="1" CornerRadius="8"/>
+              <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" Margin="12,9,34,9" IsHitTestVisible="False" VerticalAlignment="Center"/>
+              <Path Data="M0,0 L5,5 L10,0" Stroke="#AFE16F" StrokeThickness="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,13,0" IsHitTestVisible="False"/>
+              <ToggleButton Focusable="False" ClickMode="Press" Opacity="0" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"/>
+              <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False">
+                <Border Background="#242721" BorderBrush="#40FFFFFF" BorderThickness="1" CornerRadius="8" MaxHeight="280" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" Padding="0,4">
+                  <ScrollViewer CanContentScroll="True"><ItemsPresenter/></ScrollViewer>
+                </Border>
+              </Popup>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Body" Property="BorderBrush" Value="#AFE16F"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Tick" TargetType="CheckBox">
+      <Setter Property="Foreground" Value="#D5DACF"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <StackPanel Orientation="Horizontal" Background="Transparent">
+              <Border x:Name="Box" Width="18" Height="18" BorderBrush="#A8AFA1" BorderThickness="2" Padding="3"><Rectangle x:Name="Mark" Fill="#AFE16F" Visibility="Hidden"/></Border>
+              <ContentPresenter Margin="9,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True"><Setter TargetName="Mark" Property="Visibility" Value="Visible"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="White"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="ScrollBar">
+      <Setter Property="Width" Value="12"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ScrollBar">
+            <Track x:Name="PART_Track" IsDirectionReversed="True">
+              <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="#5C6853" CornerRadius="4" Margin="4,0,0,0"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+            </Track>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- One version or one mod. An action with no words is hidden. -->
+    <Style x:Key="RowButton" TargetType="Button" BasedOn="{StaticResource Quiet}">
+      <Setter Property="Margin" Value="8,0,0,0"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Style.Triggers><Trigger Property="Content" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers>
+    </Style>
+    <DataTemplate x:Key="Row">
+      <Border x:Name="Card" Style="{StaticResource Tile}" Padding="18,13" Margin="0,0,4,10">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <Button Style="{StaticResource RowButton}" Tag="1" Content="{Binding First}" IsEnabled="{Binding FirstOn}" AutomationProperties.Name="{Binding FirstName}"/>
+            <Button Style="{StaticResource RowButton}" Tag="2" Content="{Binding Second}" AutomationProperties.Name="{Binding SecondName}"/>
+            <Button Style="{StaticResource RowButton}" Tag="3" Content="{Binding Third}" AutomationProperties.Name="{Binding ThirdName}"/>
+          </StackPanel>
+          <StackPanel>
+            <TextBlock Text="{Binding Title}" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="19" TextTrimming="CharacterEllipsis"/>
+            <TextBlock Text="{Binding Detail}" Foreground="#B4D68D" FontSize="13" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+            <TextBlock x:Name="Text" Text="{Binding Text}" Foreground="#A8AFA1" FontSize="13" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding Text}" Value="{x:Null}"><Setter TargetName="Text" Property="Visibility" Value="Collapsed"/></DataTrigger>
+        <DataTrigger Binding="{Binding Chosen}" Value="True"><Setter TargetName="Card" Property="BorderBrush" Value="#AFE16F"/></DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
   </Window.Resources>
 
   <Grid>
@@ -174,6 +306,11 @@
         <DockPanel LastChildFill="False">
           <Border Width="28" Height="28" BorderBrush="#A4DC69" BorderThickness="3" VerticalAlignment="Center" Padding="4"><Rectangle Fill="#A4DC69"/></Border>
           <TextBlock Text="BillCraft Launcher" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="30" VerticalAlignment="Center" Margin="12,0,0,0"/>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="26,2,0,0">
+            <RadioButton x:Name="GoPlay" Style="{StaticResource Tab}" GroupName="page" Content="Play" IsChecked="True"/>
+            <RadioButton x:Name="GoVersions" Style="{StaticResource Tab}" GroupName="page" Content="My versions"/>
+            <RadioButton x:Name="GoMods" Style="{StaticResource Tab}" GroupName="page" Content="Mods"/>
+          </StackPanel>
           <Button x:Name="Account" DockPanel.Dock="Right" Style="{StaticResource Quiet}" VerticalAlignment="Center" Content="Account"/>
           <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,20,0">
             <Ellipse x:Name="Dot" Width="9" Height="9" VerticalAlignment="Center" Margin="0,1,8,0"/>
@@ -182,7 +319,9 @@
         </DockPanel>
       </Border>
 
-      <Grid Grid.Row="1">
+      <Grid x:Name="PlayPage" Grid.Row="1" Grid.RowSpan="2">
+      <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition Width="460"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
         <StackPanel VerticalAlignment="Center" Margin="10,0,0,0">
           <TextBlock Style="{StaticResource Headline}" Text="YOUR WORLD."/>
@@ -195,7 +334,7 @@
         <Canvas Grid.Column="1" x:Name="Modes" Width="580" Height="410" VerticalAlignment="Center" HorizontalAlignment="Center"/>
       </Grid>
 
-      <Grid Grid.Row="2">
+      <Grid Grid.Row="1">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="1.5*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="1.7*"/>
         </Grid.ColumnDefinitions>
@@ -214,6 +353,62 @@
           </DockPanel>
         </Border>
       </Grid>
+      </Grid>
+
+      <!-- My versions -->
+      <Grid x:Name="VersionsPage" Grid.Row="1" Grid.RowSpan="2" Margin="0,22,0,0" Visibility="Collapsed">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="1.45*"/><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="My versions" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="34" Margin="4,0,0,12"/>
+          <ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsControl x:Name="VersionList" ItemTemplate="{StaticResource Row}"/></ScrollViewer>
+        </DockPanel>
+        <Border Grid.Column="2" Style="{StaticResource Tile}" Padding="26,22" VerticalAlignment="Top">
+          <StackPanel>
+            <TextBlock Text="Make your own" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="24"/>
+            <TextBlock Style="{StaticResource Label}" Text="Name" Margin="0,16,0,6"/>
+            <TextBox x:Name="NewName" Style="{StaticResource Field}" MaxLength="40" AutomationProperties.Name="Name"/>
+            <TextBlock Style="{StaticResource Label}" Text="Minecraft version" Margin="0,14,0,6"/>
+            <ComboBox x:Name="NewMinecraft" Style="{StaticResource Picker}" AutomationProperties.Name="Minecraft version"/>
+            <CheckBox x:Name="ShowAll" Style="{StaticResource Tick}" Content="Show snapshots, betas and alphas" Margin="0,9,0,0"/>
+            <TextBlock Style="{StaticResource Label}" Text="Mod loader" Margin="0,14,0,6"/>
+            <ComboBox x:Name="NewLoader" Style="{StaticResource Picker}" AutomationProperties.Name="Mod loader"/>
+            <CheckBox x:Name="SpeedMods" Style="{StaticResource Tick}" Content="Add speed mods (Sodium, Lithium and more)" IsChecked="True" Margin="0,14,0,0"/>
+            <Button x:Name="Create" Style="{StaticResource Primary}" FontSize="17" Padding="20,11" Margin="-3,18,-3,0" Content="Create version"/>
+            <TextBlock x:Name="VersionsStatus" Style="{StaticResource Label}" TextWrapping="Wrap" MinHeight="54" Margin="0,12,0,0" AutomationProperties.LiveSetting="Polite"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Mods -->
+      <DockPanel x:Name="ModsPage" Grid.Row="1" Grid.RowSpan="2" Margin="0,22,0,0" Visibility="Collapsed">
+        <DockPanel DockPanel.Dock="Top" Margin="4,0,0,14">
+          <TextBlock Text="Mods for" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="34" VerticalAlignment="Center"/>
+          <ComboBox x:Name="ModsFor" Style="{StaticResource Picker}" Width="280" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0,0,0" AutomationProperties.Name="Version to add mods to"/>
+        </DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+          <StackPanel Orientation="Horizontal">
+            <RadioButton x:Name="TabModrinth" Style="{StaticResource Tab}" GroupName="source" Content="Modrinth" IsChecked="True"/>
+            <RadioButton x:Name="TabCurseForge" Style="{StaticResource Tab}" GroupName="source" Content="CurseForge"/>
+            <RadioButton x:Name="TabAdded" Style="{StaticResource Tab}" GroupName="source" Content="Added"/>
+          </StackPanel>
+          <Button x:Name="SearchMods" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="Search" Margin="10,0,0,0" IsDefault="False"/>
+          <TextBox x:Name="ModText" Style="{StaticResource Field}" Margin="14,0,0,0" AutomationProperties.Name="Search mods"/>
+        </DockPanel>
+        <TextBlock x:Name="ModsStatus" DockPanel.Dock="Bottom" Style="{StaticResource Label}" TextWrapping="Wrap" MinHeight="22" Margin="4,10,0,0" AutomationProperties.LiveSetting="Polite"/>
+        <Grid>
+          <ScrollViewer x:Name="ModScroll" VerticalScrollBarVisibility="Auto"><ItemsControl x:Name="ModList" ItemTemplate="{StaticResource Row}"/></ScrollViewer>
+          <Border x:Name="CurseForge" Style="{StaticResource Tile}" Padding="40,34" VerticalAlignment="Top" Visibility="Collapsed">
+            <StackPanel Width="640" HorizontalAlignment="Left">
+              <TextBlock Text="Add a mod from CurseForge" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="26"/>
+              <TextBlock x:Name="CurseForgeText" Foreground="#BFC6B8" FontSize="15" LineHeight="25" TextWrapping="Wrap" Margin="0,10,0,22"/>
+              <StackPanel Orientation="Horizontal">
+                <Button x:Name="OpenCurseForge" Style="{StaticResource Primary}" FontSize="17" Padding="20,11" Content="Open CurseForge"/>
+                <Button x:Name="AddFile" Style="{StaticResource Quiet}" Margin="12,3,0,8" Padding="20,0" Content="Add a downloaded file"/>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </Grid>
+      </DockPanel>
     </Grid>
 
     <Border x:Name="SignInPanel" Background="#D90A0E0A" Visibility="Collapsed">

@@ -21,17 +21,17 @@ namespace BillCraft
             new Mode {
                 Id = "max", Title = "TURBO", Headline = "FULL\nSPEED\nAHEAD.", Blurb = "Turbo gives you the most FPS, with a shorter view and a slightly softer picture.",
                 Options = new[] { "renderDistance:6", "simulationDistance:5", "entityDistanceScaling:0.5", "renderClouds:\"false\"",
-                    "particles:2", "entityShadows:false", "biomeBlendRadius:0", "mipmapLevels:0", "cutoutLeaves:false", "weatherRadius:3" },
+                    "particles:2", "entityShadows:false", "biomeBlendRadius:0", "mipmapLevels:0", "cutoutLeaves:false", "weatherRadius:3", "graphicsPreset:\"custom\"" },
                 Graphics = new[] { "preset:custom", "lodDistance:0", "opaqueIce:true", "resolutionScale:75" } },
             new Mode {
                 Id = "smooth", Title = "SMOOTH", Headline = "KEEP IT\nSTEADY.", Blurb = "Smooth keeps the picture sharp, with a medium view distance.",
                 Options = new[] { "renderDistance:8", "simulationDistance:6", "entityDistanceScaling:0.5", "renderClouds:\"false\"",
-                    "particles:2", "entityShadows:false", "biomeBlendRadius:0", "mipmapLevels:0", "cutoutLeaves:false", "weatherRadius:3" },
+                    "particles:2", "entityShadows:false", "biomeBlendRadius:0", "mipmapLevels:0", "cutoutLeaves:false", "weatherRadius:3", "graphicsPreset:\"custom\"" },
                 Graphics = new[] { "preset:custom", "lodDistance:0", "opaqueIce:false", "resolutionScale:100" } },
             new Mode {
                 Id = "pretty", Title = "PRETTY", Headline = "TAKE IN\nTHE\nVIEW.", Blurb = "Pretty adds leaves, clouds and shadows. It has the lowest FPS of the three.",
                 Options = new[] { "renderDistance:12", "simulationDistance:8", "entityDistanceScaling:0.75", "renderClouds:\"fast\"",
-                    "particles:1", "entityShadows:true", "biomeBlendRadius:1", "mipmapLevels:2", "cutoutLeaves:true", "weatherRadius:5" },
+                    "particles:1", "entityShadows:true", "biomeBlendRadius:1", "mipmapLevels:2", "cutoutLeaves:true", "weatherRadius:5", "graphicsPreset:\"custom\"" },
                 Graphics = new[] { "preset:custom", "lodDistance:0", "opaqueIce:false", "resolutionScale:100" } },
         };
 
@@ -47,6 +47,7 @@ namespace BillCraft
         const string Suffix = ".before-billcraft";
         static readonly string[] Files = { "options.txt", "horizon-graphics.txt" };
         readonly string dir;
+
 
         public GameSettings(string dir) { this.dir = dir; }
 
@@ -83,7 +84,9 @@ namespace BillCraft
             {
                 var key = v.Substring(0, v.IndexOf(':') + 1);
                 var i = lines.FindIndex(l => l.StartsWith(key, StringComparison.Ordinal));
-                if (i >= 0) lines[i] = v; else lines.Add(v);
+                if (i < 0) continue; // an older game that has no such setting
+                // Older games write some values without quotes.
+                lines[i] = lines[i].EndsWith("\"") ? v : v.Replace("\"", "");
             }
             if (!File.Exists(path + Suffix)) File.Copy(path, path + Suffix);
             var temp = path + ".billcraft-new";

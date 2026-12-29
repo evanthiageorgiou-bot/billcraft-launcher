@@ -6,6 +6,10 @@ A simple Windows launcher for playing Minecraft: Java Edition 26.4 through [Hori
 
 You need your own copy of Minecraft: Java Edition. The first time you press Play, BillCraft downloads Horizon's official command-line program, checks it against its published SHA-256, and uses it to sign you in and install the game.
 
+## Versions and mods
+
+My versions makes a version from any Minecraft release, with Fabric, Quilt, Forge or NeoForge and optional speed mods. Mods searches Modrinth. CurseForge mods are downloaded in the browser and dropped into the window.
+
 ## Build and install
 
 It builds with the C# compiler that comes with Windows.

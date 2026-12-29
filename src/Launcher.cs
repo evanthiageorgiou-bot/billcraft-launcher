@@ -17,15 +17,14 @@ using System.Windows.Threading;
 
 namespace BillCraft
 {
-    class Launcher
+    partial class Launcher
     {
-        static readonly string GameDir = Environment.GetEnvironmentVariable("BILLCRAFT_GAME") ?? Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "horizon");
+        static readonly string TestGameDir = Environment.GetEnvironmentVariable("BILLCRAFT_GAME"); // a stand-in for testing
         static readonly string ChoiceFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "BillCraft.choice.txt");
 
         public readonly Window Window;
         readonly Engine engine = new Engine();
-        readonly GameSettings settings = new GameSettings(GameDir);
+        GameSettings settings = new GameSettings(TestGameDir ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "horizon"));
         readonly List<RadioButton> cards = new List<RadioButton>();
         readonly DispatcherTimer watch = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         readonly Button play, account, restore;
@@ -34,6 +33,9 @@ namespace BillCraft
         Mode mode;
         bool busy, playing, cancelled;
         string code, link;
+        TextBlock voice; // where the running job reports
+        DateTime started;
+        readonly Queue<KeyValuePair<Func<Task<string>>, TextBlock>> waiting = new Queue<KeyValuePair<Func<Task<string>>, TextBlock>>(); // page jobs asked for while another runs
 
         public Launcher()
         {
@@ -43,7 +45,7 @@ namespace BillCraft
             account = Find<Button>("Account");
             restore = Find<Button>("Restore");
             steady = Find<CheckBox>("Steady");
-            status = Find<TextBlock>("Status");
+            status = voice = Find<TextBlock>("Status");
             Find<Image>("Scene").Source = Art.Scene();
 
             var saved = ReadChoice();
@@ -54,12 +56,13 @@ namespace BillCraft
             play.Click += delegate { Work(Play); };
             account.Click += delegate { Work(async () => { await SignIn(); return "Signed in as " + await ShowPlayer() + "."; }); };
             Find<Button>("CopyCode").Click += delegate { Guard(OpenSignInPage); };
-            Find<Button>("CancelSignIn").Click += delegate { cancelled = true; engine.Stop(); };
-            Window.Closed += delegate { if (!playing && !GameRunning) engine.Stop(); };
+            Find<Button>("CancelSignIn").Click += delegate { cancelled = true; engine.StopSignIn(); };
+            Window.Closed += delegate { engine.StopSignIn(); };
+            SetUpPages();
             restore.Click += delegate { Guard(RestoreSettings); };
             steady.Checked += delegate { SaveChoice(); };
             steady.Unchecked += delegate { SaveChoice(); };
-            watch.Tick += delegate { if (GameRunning) { watch.Stop(); Window.WindowState = WindowState.Minimized; playing = true; Badge("Playing", "#AFE16F"); status.Text = "The game is running."; } };
+            watch.Tick += delegate { if (GameOpened()) { watch.Stop(); Window.WindowState = WindowState.Minimized; playing = true; Badge("Playing", "#AFE16F"); status.Text = "The game is running."; } };
             Window.Activated += delegate { Refresh(); };
             Window.SourceInitialized += delegate
             {
@@ -69,8 +72,8 @@ namespace BillCraft
             Window.Loaded += async delegate
             {
                 if (!engine.Present) return;
-                try { await ShowPlayer(); }
-                catch (Exception) { } // only the name is missing; Play reports real problems
+                try { await Task.WhenAll(ShowPlayer(), LoadVersions()); Refresh(); }
+                catch (Exception) { } // only the names are missing; Play reports real problems
             };
             SetPlay("PLAY BILLCRAFT");
             Refresh();
@@ -81,6 +84,17 @@ namespace BillCraft
 
         T Find<T>(string name) { return (T)Window.FindName(name); }
         static bool GameRunning { get { return Process.GetProcessesByName("horizon-client").Length > 0; } }
+
+        /// Whether the game started by this Play has opened its window.
+        bool GameOpened()
+        {
+            if (Current == null || Current.Minecraft == null) return GameRunning;
+            return Process.GetProcessesByName("javaw").Concat(Process.GetProcessesByName("java")).Any(p =>
+            {
+                try { return p.StartTime > started && p.MainWindowHandle != IntPtr.Zero; }
+                catch (Exception) { return false; } // it ended, or belongs to someone else
+            });
+        }
 
         void AddCard(Mode m)
         {
@@ -113,8 +127,13 @@ namespace BillCraft
             }
             cards[chosen].IsChecked = true;
             Find<TextBlock>("Blurb").Text = m.Blurb;
-            Find<TextBlock>("ViewDistance").Text = m.Value("renderDistance") + " chunks";
-            Find<TextBlock>("Sharpness").Text = m.Value("resolutionScale") + "%";
+            ShowMode();
+        }
+
+        void ShowMode()
+        {
+            Find<TextBlock>("ViewDistance").Text = mode.Value("renderDistance") + " chunks";
+            Find<TextBlock>("Sharpness").Text = (Current == null || Current.Minecraft == null ? mode.Value("resolutionScale") : "100") + "%"; // only the fast engine can lower it
         }
 
         static string[] ReadChoice()
@@ -138,7 +157,7 @@ namespace BillCraft
             account.IsEnabled = !busy && engine.Present;
             if (busy) return;
             Badge("Ready", "#AFE16F");
-            status.Text = engine.Present ? "BillCraft 26.4" : "The first time, BillCraft downloads the game and asks you to sign in.";
+            status.Text = Current != null ? Current.Name + (Current.BuiltIn ? "" : ", " + Current.Detail) : engine.Present ? "BillCraft 26.4" : "The first time, BillCraft downloads the game and asks you to sign in.";
         }
         void SetPlay(string text)
         {
@@ -155,13 +174,19 @@ namespace BillCraft
         void Guard(Action action)
         {
             try { action(); }
-            catch (Exception e) { status.Text = "That didn't work: " + e.Message; }
+            catch (Exception e) { voice.Text = "That didn't work: " + e.Message; }
         }
 
         /// Runs a longer job with the buttons locked, then shows what it returns or why it failed.
-        async void Work(Func<Task<string>> job)
+        async void Work(Func<Task<string>> job, TextBlock reports = null)
         {
-            if (busy) return;
+            if (busy)
+            {
+                if (playing) (reports ?? status).Text = "Close the game first.";
+                else if (reports != null && !waiting.Any(j => j.Key == job)) waiting.Enqueue(new KeyValuePair<Func<Task<string>>, TextBlock>(job, reports));
+                return;
+            }
+            voice = reports ?? status;
             busy = true;
             cancelled = false;
             Refresh();
@@ -173,27 +198,35 @@ namespace BillCraft
             Find<Border>("SignInPanel").Visibility = Visibility.Collapsed;
             if (Window.WindowState == WindowState.Minimized) Window.WindowState = WindowState.Normal;
             Refresh();
-            if (cancelled) status.Text = "Sign-in cancelled.";
-            else if (problem != null) { Badge("Problem", "#FF6B5E"); status.Text = "That didn't work: " + problem; }
-            else if (message != null) status.Text = message;
+            if (cancelled) voice.Text = "Sign-in cancelled.";
+            else if (problem != null) { Badge("Problem", "#FF6B5E"); voice.Text = "That didn't work: " + problem; }
+            else if (message != null) voice.Text = message;
+            if (waiting.Count == 0) return;
+            var job2 = waiting.Dequeue();
+            Work(job2.Key, job2.Value);
         }
 
-        void Say(string badge, string text) { Badge(badge, "#FF971C"); status.Text = text; }
+        void Say(string badge, string text) { Badge(badge, "#FF971C"); voice.Text = text; }
+
+        async Task GetEngine()
+        {
+            if (engine.Present) return;
+            Say("Setting up", "Downloading the game engine...");
+            await engine.Download(p => Say("Setting up", "Downloading the game engine... " + p + "%"));
+        }
 
         /// Everything between pressing Play and the game closing. Steps already done are skipped.
         async Task<string> Play()
         {
-            if (GameRunning) return "The game is already running. Close it first to change modes.";
-            if (!engine.Present)
-            {
-                Say("Setting up", "Downloading the game engine...");
-                await engine.Download(p => Say("Setting up", "Downloading the game engine... " + p + "%"));
-            }
+            if (GameRunning) return "The game is already running. Close it first.";
+            await GetEngine();
             Say("Starting", "Checking your account...");
             if (await ShowPlayer() == null) { await SignIn(); await ShowPlayer(); }
 
             Say("Starting", "Checking the game...");
-            if (await engine.Version() == null)
+            await LoadVersions();
+            var fast = Current == null || Current.Minecraft == null;
+            if (fast && await engine.Version() == null)
             {
                 Say("Setting up", "Downloading the game. This can take a few minutes.");
                 Check(await engine.Run("install latest"));
@@ -202,7 +235,7 @@ namespace BillCraft
 
             settings.Apply(mode, steady.IsChecked == true);
             var game = await Start();
-            if (game.Code != 0 && !playing)
+            if (fast && game.Code != 0 && !playing)
             {
                 // It never opened: its files may be missing or from an older version.
                 await Prepare();
@@ -221,8 +254,10 @@ namespace BillCraft
         Task<Engine.Result> Start()
         {
             Say("Starting", "Starting the game...");
+            started = DateTime.Now;
             watch.Start();
-            return engine.Run("play");
+            // A Java version says what it downloads the first time.
+            return engine.Run("play", line => Window.Dispatcher.BeginInvoke(new Action(() => { if (busy && !playing) status.Text = line; })));
         }
 
         static void Check(Engine.Result r)
@@ -251,7 +286,7 @@ namespace BillCraft
                 Uri page;
                 var microsoft = Uri.TryCreate(m.Groups[1].Value, UriKind.Absolute, out page) && page.Scheme == "https"
                     && (page.Host == "microsoft.com" || page.Host.EndsWith(".microsoft.com") || page.Host.EndsWith(".microsoftonline.com") || page.Host.EndsWith(".live.com"));
-                if (!microsoft) { refused = true; engine.Stop(); return; }
+                if (!microsoft) { refused = true; engine.StopSignIn(); return; }
                 link = page.AbsoluteUri;
                 code = m.Groups[2].Value;
                 Find<TextBlock>("Code").Text = code;
