@@ -1,0 +1,219 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="BillCraft Launcher" Width="1120" Height="740" ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen" Background="#10140F" Foreground="#F4F5ED"
+        FontFamily="Segoe UI Variable Text, Segoe UI" UseLayoutRounding="True">
+  <Window.Resources>
+    <FontFamily x:Key="Display">Bahnschrift, Segoe UI</FontFamily>
+
+    <!-- The chunky orange button with a lip. -->
+    <Style x:Key="Primary" TargetType="Button">
+      <Setter Property="Foreground" Value="#221707"/>
+      <Setter Property="FontFamily" Value="{StaticResource Display}"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="FontSize" Value="21"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Ring" CornerRadius="12" BorderThickness="2" BorderBrush="Transparent" Padding="1">
+              <Border CornerRadius="9" Background="#B9640A">
+                <Border x:Name="Face" CornerRadius="9" Background="#FF971C" Margin="0,0,0,5" Padding="{TemplateBinding Padding}">
+                  <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+              </Border>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="#FFAA45"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Margin" Value="0,4,0,1"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Ring" Property="BorderBrush" Value="#F4F5ED"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="Quiet" TargetType="Button">
+      <Setter Property="Foreground" Value="#F4F5ED"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Padding" Value="16,8"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Body" CornerRadius="8" Background="#12FFFFFF" BorderThickness="1" BorderBrush="#26FFFFFF" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Body" Property="Background" Value="#26FFFFFF"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Body" Property="Background" Value="#0AFFFFFF"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Body" Property="BorderBrush" Value="#F4F5ED"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="Card" TargetType="RadioButton">
+      <Setter Property="GroupName" Value="mode"/>
+      <Setter Property="Foreground" Value="#F4F5ED"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Width" Value="212"/>
+      <Setter Property="Height" Value="336"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Grid>
+              <Border CornerRadius="18" Background="#10140F">
+                <Border.Effect><DropShadowEffect BlurRadius="34" ShadowDepth="12" Direction="270" Opacity="0.55"/></Border.Effect>
+              </Border>
+              <Border CornerRadius="18" RenderOptions.BitmapScalingMode="NearestNeighbor">
+                <Border.Background><ImageBrush ImageSource="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Stretch="UniformToFill"/></Border.Background>
+              </Border>
+              <Border x:Name="Edge" CornerRadius="18" BorderBrush="#40FFFFFF" BorderThickness="2" Padding="16,18,14,14">
+                <Grid>
+                  <TextBlock Text="{Binding Content.Headline, RelativeSource={RelativeSource TemplatedParent}}" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="29" LineHeight="32" LineStackingStrategy="BlockLineHeight">
+                    <TextBlock.Effect><DropShadowEffect BlurRadius="0" ShadowDepth="3" Direction="315" Opacity="0.55"/></TextBlock.Effect>
+                  </TextBlock>
+                  <DockPanel VerticalAlignment="Bottom">
+                    <Border DockPanel.Dock="Right" Width="38" Height="38" CornerRadius="19" Background="#6E9F35" VerticalAlignment="Center">
+                      <TextBlock x:Name="Mark" Text="&#x2197;" FontFamily="Segoe UI Symbol" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="{Binding Content.Title, RelativeSource={RelativeSource TemplatedParent}}" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="22" VerticalAlignment="Center"/>
+                  </DockPanel>
+                </Grid>
+              </Border>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="#A0FFFFFF"/></Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Edge" Property="BorderBrush" Value="#AFE16F"/>
+                <Setter TargetName="Mark" Property="Text" Value="&#x2713;"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="White"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="Switch" TargetType="CheckBox">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <Border x:Name="Track" Width="50" Height="28" CornerRadius="14" Background="#4A5046" BorderThickness="2" BorderBrush="Transparent">
+              <Ellipse x:Name="Knob" Width="18" Height="18" Fill="#F4F5ED" HorizontalAlignment="Left" Margin="3,0"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Track" Property="Background" Value="#6E9F35"/>
+                <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Track" Property="BorderBrush" Value="White"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="Tile" TargetType="Border">
+      <Setter Property="CornerRadius" Value="14"/>
+      <Setter Property="Background" Value="#1B1E1A"/>
+      <Setter Property="BorderBrush" Value="#1FFFFFFF"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="20,12"/>
+    </Style>
+    <Style x:Key="Label" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="#A8AFA1"/>
+      <Setter Property="FontSize" Value="13"/>
+    </Style>
+    <Style x:Key="Value" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="{StaticResource Display}"/>
+      <Setter Property="FontSize" Value="21"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+    </Style>
+    <Style x:Key="Headline" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="{StaticResource Display}"/>
+      <Setter Property="FontSize" Value="47"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="LineHeight" Value="52"/>
+      <Setter Property="LineStackingStrategy" Value="BlockLineHeight"/>
+    </Style>
+  </Window.Resources>
+
+  <Grid>
+    <Image x:Name="Scene" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+    <Border>
+      <Border.Background>
+        <LinearGradientBrush StartPoint="0,0.6" EndPoint="1,0.2">
+          <GradientStop Color="#F00E140E" Offset="0"/><GradientStop Color="#CC0E140E" Offset="0.5"/><GradientStop Color="#730E140E" Offset="1"/>
+        </LinearGradientBrush>
+      </Border.Background>
+    </Border>
+    <Border>
+      <Border.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+          <GradientStop Color="#0010140F" Offset="0.5"/><GradientStop Color="#FF10140F" Offset="0.88"/>
+        </LinearGradientBrush>
+      </Border.Background>
+    </Border>
+
+    <Grid Margin="30,20,30,24">
+      <Grid.RowDefinitions><RowDefinition Height="74"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+
+      <Border CornerRadius="17" Background="#ED242721" BorderBrush="#1FFFFFFF" BorderThickness="1" Padding="24,0,18,0">
+        <DockPanel LastChildFill="False">
+          <Border Width="28" Height="28" BorderBrush="#A4DC69" BorderThickness="3" VerticalAlignment="Center" Padding="4"><Rectangle Fill="#A4DC69"/></Border>
+          <TextBlock Text="BillCraft Launcher" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="30" VerticalAlignment="Center" Margin="12,0,0,0"/>
+          <Button x:Name="Account" DockPanel.Dock="Right" Style="{StaticResource Quiet}" VerticalAlignment="Center" Content="Account and mods"/>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,20,0">
+            <Ellipse x:Name="Dot" Width="9" Height="9" VerticalAlignment="Center" Margin="0,1,8,0"/>
+            <TextBlock x:Name="Badge" FontSize="13"/>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
+      <Grid Grid.Row="1">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="460"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <StackPanel VerticalAlignment="Center" Margin="10,0,0,0">
+          <TextBlock Style="{StaticResource Headline}" Text="YOUR WORLD."/>
+          <TextBlock Style="{StaticResource Headline}" Text="YOUR RULES."/>
+          <TextBlock Style="{StaticResource Headline}" Text="YOUR BILLCRAFT." Foreground="#AFE16F"/>
+          <TextBlock x:Name="Blurb" Foreground="#BFC6B8" FontSize="17" LineHeight="28" TextWrapping="Wrap" Margin="0,18,40,0" MinHeight="56"/>
+          <Button x:Name="Play" Style="{StaticResource Primary}" Padding="34,15" HorizontalAlignment="Left" Margin="-3,20,0,0"/>
+          <TextBlock x:Name="Status" Foreground="#A8AFA1" FontSize="13" TextWrapping="Wrap" Margin="0,12,50,0" MinHeight="36" AutomationProperties.LiveSetting="Polite"/>
+        </StackPanel>
+        <Canvas Grid.Column="1" x:Name="Modes" Width="580" Height="410" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+      </Grid>
+
+      <Grid Grid.Row="2">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="1.5*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="1.7*"/>
+        </Grid.ColumnDefinitions>
+        <Border Style="{StaticResource Tile}"><StackPanel><TextBlock Style="{StaticResource Label}" Text="View distance"/><TextBlock x:Name="ViewDistance" Style="{StaticResource Value}"/></StackPanel></Border>
+        <Border Grid.Column="2" Style="{StaticResource Tile}"><StackPanel><TextBlock Style="{StaticResource Label}" Text="Sharpness"/><TextBlock x:Name="Sharpness" Style="{StaticResource Value}"/></StackPanel></Border>
+        <Border Grid.Column="4" Style="{StaticResource Tile}">
+          <DockPanel>
+            <CheckBox x:Name="Steady" DockPanel.Dock="Right" Style="{StaticResource Switch}" VerticalAlignment="Center" AutomationProperties.Name="Steady 60 FPS"/>
+            <StackPanel VerticalAlignment="Center"><TextBlock FontSize="14" FontWeight="SemiBold" Text="Steady 60 FPS"/><TextBlock Style="{StaticResource Label}" Text="Cooler and quieter"/></StackPanel>
+          </DockPanel>
+        </Border>
+        <Border Grid.Column="6" Style="{StaticResource Tile}">
+          <DockPanel>
+            <Button x:Name="Restore" DockPanel.Dock="Right" Style="{StaticResource Quiet}" VerticalAlignment="Center" Content="Restore" AutomationProperties.Name="Restore my old settings"/>
+            <StackPanel VerticalAlignment="Center"><TextBlock FontSize="14" FontWeight="SemiBold" Text="My old settings"/><TextBlock x:Name="BackupText" Style="{StaticResource Label}"/></StackPanel>
+          </DockPanel>
+        </Border>
+      </Grid>
+    </Grid>
+  </Grid>
+</Window>

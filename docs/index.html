@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BillCraft Launcher</title>
+<meta name="description" content="A simple launcher for smooth block-building on Windows. Pick a mode and press Play.">
+<link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top"><img src="img/icon.png" alt="" width="30" height="30">BillCraft</a>
+    <nav aria-label="Main">
+      <a href="#modes">Modes</a>
+      <a href="#start">Get started</a>
+      <a href="#questions">Questions</a>
+    </nav>
+    <a class="btn small lime" href="download/BillCraft-Launcher.exe" download>Download</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>BillCraft</h1>
+        <p class="lead">Your world. Your rules. <em>Your launcher.</em></p>
+        <p class="body">Pick Turbo, Smooth or Pretty and press Play. BillCraft Launcher sets the game up for the look and speed you want, and can put your old settings back.</p>
+        <div class="actions">
+          <a class="btn orange" href="download/BillCraft-Launcher.exe" download>Download for Windows</a>
+          <a class="btn plain" href="#start">How to start</a>
+        </div>
+        <p class="note">You need your own copy of Minecraft: Java Edition.</p>
+      </div>
+      <div class="stage">
+        <div class="frame">
+          <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          <img src="img/smooth.png" width="1115" height="712" alt="BillCraft Launcher with the Smooth mode card in front and a large orange Play BillCraft button">
+        </div>
+        <div class="tag tag-a"><b>Three modes</b><span>One click to switch</span></div>
+        <div class="tag tag-b"><b>26.4</b><span>Plays this version</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="modes" id="modes">
+    <div class="wrap">
+      <div class="intro">
+        <h2>Pick how it plays.</h2>
+        <p>Each mode changes a handful of graphics settings together, so you don't have to work out which ones matter.</p>
+      </div>
+      <div class="flow">
+        <div class="steps">
+          <article data-shot="max">
+            <h3>Turbo</h3>
+            <p>The most FPS. It draws 6 chunks around you at 75% sharpness, so laptops and older PCs have less to do.</p>
+            <img src="img/max.png" width="1115" height="712" loading="lazy" alt="The launcher with Turbo selected">
+          </article>
+          <article data-shot="smooth">
+            <h3>Smooth</h3>
+            <p>A full-sharpness picture with 8 chunks of view. This is the one to try first.</p>
+            <img src="img/smooth.png" width="1115" height="712" loading="lazy" alt="The launcher with Smooth selected">
+          </article>
+          <article data-shot="pretty">
+            <h3>Pretty</h3>
+            <p>Leaves, clouds and shadows with 12 chunks of view. It looks the best and runs the slowest of the three.</p>
+            <img src="img/pretty.png" width="1115" height="712" loading="lazy" alt="The launcher with Pretty selected">
+          </article>
+        </div>
+        <div class="viewer" aria-hidden="true">
+          <div class="frame">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <div class="shots">
+              <img data-name="max" src="img/max.png" width="1115" height="712" alt="">
+              <img data-name="smooth" src="img/smooth.png" width="1115" height="712" alt="">
+              <img data-name="pretty" src="img/pretty.png" width="1115" height="712" alt="">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="extras">
+    <div class="wrap pair">
+      <div><h3>Steady 60 FPS</h3><p>One switch holds the game at 60 FPS, so a laptop stays cooler and quieter. Turn it off to let the game run as fast as it can.</p></div>
+      <div><h3>Your old settings are safe</h3><p>BillCraft backs up your game settings before it changes them. Press Restore and they come back exactly as they were.</p></div>
+    </div>
+  </section>
+
+  <section class="start" id="start">
+    <div class="wrap">
+      <h2>Start playing.</h2>
+      <ol>
+        <li><h3>Download</h3><p>Get BillCraft Launcher and open it. There is nothing to unzip.</p></li>
+        <li><h3>Set up once</h3><p>Press Set up BillCraft. It downloads the game engine, Horizon (about 95 MB), and checks the file before opening it.</p></li>
+        <li><h3>Play</h3><p>Sign in with the Microsoft account that owns Minecraft, pick a mode and press Play.</p></li>
+      </ol>
+      <a class="btn orange" href="download/BillCraft-Launcher.exe" download>Download for Windows</a>
+    </div>
+  </section>
+
+  <section class="questions" id="questions">
+    <div class="wrap">
+      <h2>Good to know</h2>
+      <details>
+        <summary>Do I need to own Minecraft?</summary>
+        <p>Yes. You need Minecraft: Java Edition on your Microsoft account. BillCraft doesn't include the game and doesn't get around the sign-in.</p>
+      </details>
+      <details>
+        <summary>What is Horizon?</summary>
+        <p>Horizon is a separate open source project that rebuilds the Minecraft client in Rust. It does the hard work of running the game, and BillCraft is a launcher for it. Its setup, sign-in and game windows show the Horizon and Minecraft names. See <a href="https://github.com/horizon-rust/horizon">Horizon on GitHub</a>.</p>
+      </details>
+      <details>
+        <summary>Will Windows warn me about the download?</summary>
+        <p>It might. The app isn't signed with a paid certificate, so Windows can say the publisher is unknown. If you'd rather not run it, you can read the code and build it yourself from the source.</p>
+      </details>
+      <details>
+        <summary>Which computers does it work on?</summary>
+        <p>It was made and tested on 64-bit Windows 11. Windows 10 may work but hasn't been tested. There is no Mac or Linux version.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>BillCraft Launcher</strong> by BillSkaf <a id="source" hidden>Source on GitHub</a></p>
+    <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Not made by the Horizon team.</p>
+  </div>
+</footer>
+
+<script>
+  // On GitHub Pages the address says whose repository this is.
+  const owner = location.hostname.match(/^(.+)\.github\.io$/);
+  if (owner) {
+    const source = document.getElementById('source');
+    source.href = `https://github.com/${owner[1]}/${location.pathname.split('/')[1]}`;
+    source.hidden = false;
+  }
+
+  // The picture on the right follows the mode being read.
+  const shots = document.querySelectorAll('.shots img');
+  const steps = document.querySelectorAll('.steps article');
+  const show = step => {
+    shots.forEach(s => s.classList.toggle('on', s.dataset.name === step.dataset.shot));
+    steps.forEach(s => s.classList.toggle('on', s === step));
+  };
+  show(steps[0]);
+  const watch = new IntersectionObserver(seen => seen.forEach(e => e.isIntersecting && show(e.target)), { rootMargin: '-45% 0px -45% 0px' });
+  steps.forEach(s => watch.observe(s));
+</script>
+</body>
+</html>
