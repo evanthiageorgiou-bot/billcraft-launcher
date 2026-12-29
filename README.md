@@ -4,7 +4,7 @@ A simple Windows launcher for playing Minecraft: Java Edition 26.4 through [Hori
 
 ![BillCraft Launcher](docs/img/smooth.png)
 
-You need your own copy of Minecraft: Java Edition.
+You need your own copy of Minecraft: Java Edition. The first time you press Play, BillCraft downloads Horizon's official command-line program, checks it against its published SHA-256, and uses it to sign you in and install the game.
 
 ## Build and install
 

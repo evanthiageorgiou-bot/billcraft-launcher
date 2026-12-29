@@ -174,7 +174,7 @@
         <DockPanel LastChildFill="False">
           <Border Width="28" Height="28" BorderBrush="#A4DC69" BorderThickness="3" VerticalAlignment="Center" Padding="4"><Rectangle Fill="#A4DC69"/></Border>
           <TextBlock Text="BillCraft Launcher" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="30" VerticalAlignment="Center" Margin="12,0,0,0"/>
-          <Button x:Name="Account" DockPanel.Dock="Right" Style="{StaticResource Quiet}" VerticalAlignment="Center" Content="Account and mods"/>
+          <Button x:Name="Account" DockPanel.Dock="Right" Style="{StaticResource Quiet}" VerticalAlignment="Center" Content="Account"/>
           <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,20,0">
             <Ellipse x:Name="Dot" Width="9" Height="9" VerticalAlignment="Center" Margin="0,1,8,0"/>
             <TextBlock x:Name="Badge" FontSize="13"/>
@@ -215,5 +215,17 @@
         </Border>
       </Grid>
     </Grid>
+
+    <Border x:Name="SignInPanel" Background="#D90A0E0A" Visibility="Collapsed">
+      <Border Background="#242721" BorderBrush="#40FFFFFF" BorderThickness="1" CornerRadius="17" Padding="44,36" Width="520" VerticalAlignment="Center" HorizontalAlignment="Center">
+        <StackPanel>
+          <TextBlock Text="Sign in with Microsoft" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="29"/>
+          <TextBlock Foreground="#BFC6B8" FontSize="15" LineHeight="24" TextWrapping="Wrap" Margin="0,10,0,0" Text="Use the account that owns Minecraft: Java Edition. Paste this code on Microsoft's page. The page will call the app Horizon, the engine BillCraft uses."/>
+          <TextBlock x:Name="Code" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="46" Foreground="#AFE16F" HorizontalAlignment="Center" Margin="0,22,0,20"/>
+          <Button x:Name="CopyCode" Style="{StaticResource Primary}" FontSize="18" Padding="20,13" Content="Copy code and open the page"/>
+          <Button x:Name="CancelSignIn" Style="{StaticResource Quiet}" Margin="0,12,0,0" Content="Cancel"/>
+        </StackPanel>
+      </Border>
+    </Border>
   </Grid>
 </Window>
