@@ -1,3 +1,9 @@
 BillCraft Launcher.exe
 BillCraft.choice.txt
 engine/
+app/bin/
+app/obj/
+tests/*/bin/
+tests/*/obj/
+dist/
+run/

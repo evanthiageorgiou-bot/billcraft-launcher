@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=BillCraft Launcher
+Comment=Play and manage Minecraft versions, mods and modpacks
+Exec=billcraft-launcher
+Icon=billcraft-launcher
+Categories=Game;
+Terminal=false

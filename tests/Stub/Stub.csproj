@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><AssemblyName>horizon-launcher</AssemblyName><ImplicitUsings>enable</ImplicitUsings><DebugType>none</DebugType><InvariantGlobalization>true</InvariantGlobalization></PropertyGroup>
+</Project>
