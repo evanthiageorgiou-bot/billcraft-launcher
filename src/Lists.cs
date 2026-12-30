@@ -103,14 +103,15 @@ namespace BillCraft
             var world = row.Item as World;
             if (world != null)
             {
-                if (action == "1") Work(() => Play(" --world " + Engine.Quote(world.Folder)));
-                else if (action == "2") Work(async () => { Say("Backing up " + world.Name + "..."); await engine.DoWorld("backup", v.Id, world.Folder); return "Backed up " + world.Name + " to the version's backups folder."; });
-                else if (action == "4") Work(async () => { Say("Copying " + world.Name + "..."); await engine.DoWorld("copy", v.Id, world.Folder); ShowList(); return "Copied " + world.Name + "."; });
+                if (action == "1") Launch(" --world " + Engine.Quote(world.Folder));
+                else if (action == "2") WorkOn(v, async () => { Say("Backing up " + world.Name + "..."); await engine.DoWorld("backup", v.Id, world.Folder); return "Backed up " + world.Name + " to the version's backups folder."; });
+                else if (action == "4") WorkOn(v, async () => { Say("Copying " + world.Name + "..."); await engine.DoWorld("copy", v.Id, world.Folder); ShowList(); return "Copied " + world.Name + "."; });
+                else if (launching && launched == v.Id) WorkOn(v, null);
                 else Ask("Delete " + world.Name + "?", "The world moves to the Recycle Bin.", "Delete", async () => { await engine.DoWorld("delete", v.Id, world.Folder); ShowList(); return world.Name + " is in the Recycle Bin."; });
                 return;
             }
             var server = (KeyValue)row.Item;
-            if (action == "1") Work(() => Play(" --server " + Engine.Quote(server.Server.Address)));
+            if (action == "1") Launch(" --server " + Engine.Quote(server.Server.Address));
             else Work(async () => { await engine.RemoveServer(v.Id, server.Position); ShowList(); return "Removed " + server.Server.Name + "."; });
         }
     }

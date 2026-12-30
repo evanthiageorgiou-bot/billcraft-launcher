@@ -76,17 +76,36 @@ namespace BillCraft
             catch (Exception) { Task<byte[]> gone; pictures.TryRemove(url, out gone); }
         }
 
-        /// Downloads a modpack's newest release and checks it against Modrinth's SHA-512.
-        public static async Task<string> DownloadPack(string project, string minecraft, Action<int> progress)
+        /// One build of a modpack: which Minecraft it is for, and whether its makers call it finished.
+        public class PackBuild { public string Minecraft; public bool Finished; public Dictionary<string, object> File; }
+
+        /// The newest build, and the newest finished one when that is another. Newest first.
+        public static async Task<List<PackBuild>> Builds(string project, string minecraft)
         {
             using (var w = Web())
             {
                 var only = minecraft == null ? "" : "&game_versions=" + Uri.EscapeDataString("[\"" + minecraft + "\"]");
                 var versions = Json<ArrayList>(await w.DownloadStringTaskAsync(Api + "project/" + Uri.EscapeDataString(project) + "/version?include_changelog=false" + only))
                     .Cast<Dictionary<string, object>>().ToList();
-                var file = versions.OrderBy(v => (string)v["version_type"] == "release" ? 0 : 1) // keeps the newest first in each
-                    .SelectMany(v => ((ArrayList)v["files"]).Cast<Dictionary<string, object>>()).FirstOrDefault(f => ((string)f["filename"]).EndsWith(".mrpack", StringComparison.OrdinalIgnoreCase));
-                if (file == null) throw new InvalidDataException("this modpack has no file to download.");
+                var builds = versions.Select(v => new PackBuild
+                {
+                    Minecraft = ((ArrayList)v["game_versions"]).Cast<string>().LastOrDefault(), Finished = (string)v["version_type"] == "release",
+                    File = ((ArrayList)v["files"]).Cast<Dictionary<string, object>>().FirstOrDefault(f => ((string)f["filename"]).EndsWith(".mrpack", StringComparison.OrdinalIgnoreCase)),
+                }).Where(b => b.File != null).ToList();
+                if (builds.Count == 0) throw new InvalidDataException("this modpack has no file to download.");
+                var finished = builds.FirstOrDefault(b => b.Finished);
+                // A test build for the same Minecraft as the finished one isn't worth asking about.
+                if (finished != null && finished.Minecraft == builds[0].Minecraft) return new List<PackBuild> { finished };
+                return finished == null ? new List<PackBuild> { builds[0] } : new List<PackBuild> { builds[0], finished };
+            }
+        }
+
+        /// Downloads a modpack and checks it against Modrinth's SHA-512.
+        public static async Task<string> DownloadPack(PackBuild build, Action<int> progress)
+        {
+            using (var w = Web())
+            {
+                var file = build.File;
                 var url = (string)file["url"];
                 if (!url.StartsWith(Files, StringComparison.Ordinal)) throw new InvalidDataException("the download isn't on Modrinth's own address.");
                 var folder = Path.Combine(Path.GetTempPath(), "BillCraft-" + Guid.NewGuid().ToString("N"));

@@ -23,7 +23,7 @@ namespace BillCraft
                 var name = Find<TextBox>("RenameText").Text.Trim();
                 var v = current;
                 if (name == "" || name == v.Name) { Say("Type a new name first."); return; }
-                Work(async () => { await engine.Rename(v.Id, name); await LoadVersions(); ShowSettings(); return "Renamed to " + name + "."; });
+                WorkOn(v, async () => { await engine.Rename(v.Id, name); await LoadVersions(); ShowSettings(); return "Renamed to " + name + "."; });
             });
             var memory = Find<ComboBox>("Memory");
             memory.ItemsSource = new[] { "Automatic" }.Concat(Memories.Select(m => m / 1024 + " GB")).ToList();
@@ -37,6 +37,7 @@ namespace BillCraft
             Click("DeleteVersion", () =>
             {
                 var v = current;
+                if (launching && launched == v.Id) { WorkOn(v, null); return; }
                 Ask("Delete " + v.Name + "?", "Its worlds, mods and screenshots move to the Recycle Bin with it.", "Delete", async () =>
                 {
                     await engine.Delete(v.Id);

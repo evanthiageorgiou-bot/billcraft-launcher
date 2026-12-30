@@ -51,6 +51,7 @@ namespace BillCraft
         public GameSettings(string dir) { this.dir = dir; }
 
         public bool Ready { get { return File.Exists(Path.Combine(dir, Files[0])); } }
+        public string Folder { get { return dir; } }
         public bool HasBackup { get { return Files.Any(f => File.Exists(Path.Combine(dir, f + Suffix))); } }
 
         public void Apply(Mode mode, bool steady60)

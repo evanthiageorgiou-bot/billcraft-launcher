@@ -87,23 +87,38 @@ namespace BillCraft
         void InstallPack(Row row, Mod pack)
         {
             var minecraft = StoreMinecraft;
-            row.First = "Installing";
+            row.First = "Checking";
             row.FirstOn = false;
-            Work(async () =>
+            Load("pack " + pack.Id, async () =>
             {
                 try
                 {
-                    await GetEngine();
-                    Say("Downloading " + pack.Title + "...");
-                    var file = await Modrinth.DownloadPack(pack.Id, minecraft, p => { });
-                    try { await ImportPack(file, await Modrinth.Bytes(pack.Picture)); }
-                    finally { Directory.Delete(Path.GetDirectoryName(file), true); }
+                    var builds = await Modrinth.Builds(pack.Id, minecraft);
+                    if (builds.Count == 1) { Work(() => InstallBuild(row, pack, builds[0])); return; }
+                    row.First = "Install";
+                    row.FirstOn = true;
+                    Ask("Which one do you want?", pack.Title + " for Minecraft " + builds[0].Minecraft + " is still a test build, so things may break. The finished one is for " + builds[1].Minecraft + ".",
+                        builds[1].Minecraft + ", finished", () => InstallBuild(row, pack, builds[1]), builds[0].Minecraft + ", test build", () => InstallBuild(row, pack, builds[0]));
                 }
-                finally { row.First = "Install"; row.FirstOn = true; }
-                return pack.Title + " is ready to play.";
-            });
+                catch (Exception e) { row.First = "Install"; row.FirstOn = true; Tell("That didn't work: " + e.Message, true); }
+            }, null);
         }
 
+        async Task<string> InstallBuild(Row row, Mod pack, Modrinth.PackBuild build)
+        {
+            row.First = "Installing";
+            row.FirstOn = false;
+            try
+            {
+                await GetEngine();
+                Say("Downloading " + pack.Title + "...");
+                var file = await Modrinth.DownloadPack(build, p => { });
+                try { await ImportPack(file, await Modrinth.Bytes(pack.Picture)); }
+                finally { Directory.Delete(Path.GetDirectoryName(file), true); }
+            }
+            finally { row.First = "Install"; row.FirstOn = true; }
+            return pack.Title + " for Minecraft " + build.Minecraft + " is ready to play.";
+        }
         void PickPack()
         {
             var pick = new Microsoft.Win32.OpenFileDialog { Filter = "Modpacks (*.mrpack)|*.mrpack", Title = "Import a modpack" };

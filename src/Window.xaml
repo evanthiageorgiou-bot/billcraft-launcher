@@ -331,7 +331,7 @@
     <Border x:Name="Shade" Background="#8C121212"/>
     <Grid>
       <Grid.ColumnDefinitions><ColumnDefinition Width="72"/><ColumnDefinition/></Grid.ColumnDefinitions>
-      <Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition/></Grid.RowDefinitions>
+      <Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 
       <!-- Title bar -->
       <DockPanel Grid.ColumnSpan="2" LastChildFill="False" Background="#4D000000">
@@ -346,7 +346,7 @@
       </DockPanel>
 
       <!-- Rail -->
-      <DockPanel Grid.Row="1" Background="#66000000">
+      <DockPanel Grid.Row="1" Grid.RowSpan="2" Background="#66000000">
         <StackPanel DockPanel.Dock="Top" Margin="0,10,0,6">
           <Button x:Name="Account" Width="46" Height="46" Style="{StaticResource IconButton}" ToolTipService.Placement="Right"><Border Width="34" Height="34" CornerRadius="17" Background="#455A64"><TextBlock x:Name="Face" Style="{StaticResource Glyph}" Text="&#xE77B;" FontSize="15"/></Border></Button>
           <Button x:Name="GoStore" Width="46" Height="46" Margin="0,4,0,8" Style="{StaticResource IconButton}" FontSize="21" Content="&#xE719;" ToolTip="Modpacks" ToolTipService.Placement="Right" AutomationProperties.Name="Modpacks"/>
@@ -566,6 +566,18 @@
         </StackPanel>
       </ScrollViewer>
 
+      <!-- Setting up and starting the game -->
+      <Border x:Name="SetupBar" Grid.Row="2" Grid.Column="1" Background="#F0181B19" BorderBrush="#33FFFFFF" BorderThickness="0,1,0,0" Visibility="Collapsed">
+        <StackPanel>
+          <ProgressBar IsIndeterminate="True" Height="3" Foreground="{StaticResource Green}" Background="#33FFFFFF" BorderThickness="0"/>
+          <DockPanel Margin="26,11,22,13">
+            <TextBlock x:Name="SetupTime" DockPanel.Dock="Right" Foreground="{StaticResource Soft}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+            <TextBlock x:Name="SetupText" FontWeight="SemiBold" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+            <TextBlock x:Name="SetupNote" Foreground="{StaticResource Soft}" VerticalAlignment="Center" Margin="14,0,0,0" TextTrimming="CharacterEllipsis"/>
+          </DockPanel>
+        </StackPanel>
+      </Border>
+
       <!-- What is going on -->
       <Border x:Name="Toast" Grid.Row="1" Grid.Column="1" VerticalAlignment="Bottom" HorizontalAlignment="Center" Background="#F22B2E2C" BorderBrush="#40FFFFFF" BorderThickness="1" CornerRadius="8" Padding="18,11" Margin="30,0,30,18" MaxWidth="760" Visibility="Collapsed">
         <StackPanel><TextBlock x:Name="Status" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
@@ -600,7 +612,7 @@
     <Border x:Name="AskPanel" Background="#B3000000" Visibility="Collapsed" Margin="0,42,0,0">
       <Border Background="#1C1F1D" BorderBrush="#33FFFFFF" BorderThickness="1" CornerRadius="16" Padding="30,24" Width="460" VerticalAlignment="Center" HorizontalAlignment="Center"><StackPanel>
         <TextBlock x:Name="AskTitle" FontFamily="{StaticResource Display}" FontSize="23" TextWrapping="Wrap"/><TextBlock x:Name="AskText" Foreground="#D5D8D6" TextWrapping="Wrap" Margin="0,10,0,22" LineHeight="21"/>
-        <DockPanel LastChildFill="False"><Button x:Name="AskNo" Style="{StaticResource Flat}" Content="Cancel"/><Button x:Name="AskYes" DockPanel.Dock="Right" Style="{StaticResource Flat}" Background="#C62828"/></DockPanel>
+        <DockPanel LastChildFill="False"><Button x:Name="AskNo" Style="{StaticResource Flat}" Content="Cancel"/><Button x:Name="AskOther" DockPanel.Dock="Right" Style="{StaticResource Flat}" Margin="10,0,0,0"/><Button x:Name="AskYes" DockPanel.Dock="Right" Style="{StaticResource Flat}" Background="#C62828"/></DockPanel>
       </StackPanel></Border>
     </Border>
 

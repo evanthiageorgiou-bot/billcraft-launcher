@@ -15,7 +15,7 @@ namespace BillCraft
     {
         void SetUpHome()
         {
-            Click("Play", () => Work(() => Play("")));
+            Click("Play", () => Launch(""));
             Click("PlaySettings", () => Open("SettingsPage"));
             Click("OpenFolder", () => { if (current != null) OpenDirectory(current.Home); });
             Click("Export", ExportVersion);

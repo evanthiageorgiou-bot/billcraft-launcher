@@ -92,15 +92,20 @@ namespace BillCraft
                 var id = await engine.Create(name, minecraft, loader);
                 var got = 0;
                 if (speed)
-                    for (var n = 0; n < SpeedModList.Length; n++)
-                    {
-                        Say("Adding speed mods... " + (n + 1) + " of " + SpeedModList.Length);
-                        try { await engine.Add(id, SpeedModList[n]); got++; }
-                        catch (InvalidOperationException) { } // not made for this Minecraft version
-                    }
+                {
+                    Say("Adding speed mods to " + name + "...");
+                    got = (await Task.WhenAll(SpeedModList.Select(m => TryAdd(id, m)))).Count(ok => ok);
+                }
                 await GoTo(id);
                 return name + " is ready" + (got > 0 ? " with " + got + " speed mods" : "") + ". Press Launch to play it.";
             });
+        }
+
+        /// Adds a mod unless there is none for this Minecraft version.
+        async Task<bool> TryAdd(string version, string mod)
+        {
+            try { await engine.Add(version, mod); return true; }
+            catch (InvalidOperationException) { return false; }
         }
 
         void OpenOthers()

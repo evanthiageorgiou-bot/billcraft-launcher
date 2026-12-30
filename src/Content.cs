@@ -152,7 +152,7 @@ namespace BillCraft
         {
             var v = current;
             var world = PackWorld;
-            Work(async () =>
+            WorkOn(v, async () =>
             {
                 var file = row.Item as string;
                 var pack = row.Item as Pack;
@@ -264,6 +264,7 @@ namespace BillCraft
             var k = kind;
             var world = PackWorld;
             var source = v.Minecraft == null && (k == "shader" || From == "horizon") ? "horizon" : "modrinth";
+            if (launching && launched == v.Id) { WorkOn(v, null); return; }
             row.First = "Installing";
             row.FirstOn = false;
             Work(async () =>
