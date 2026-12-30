@@ -10,56 +10,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-15, rid: osx-arm64 }
-          - { os: macos-26, rid: osx-arm64 }
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
-    env: { DOTNET_NOLOGO: 1, DOTNET_CLI_TELEMETRY_OPTOUT: 1 }
-    defaults: { run: { shell: bash } }
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-dotnet@v5
-        with: { dotnet-version: 10.0.x }
-      - name: Add what every Linux desktop has
-        if: runner.os == 'Linux'
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq libxkbcommon-x11-0 xvfb imagemagick x11-utils openbox desktop-file-utils > /dev/null
-      - name: Build the tests and the stand-in engine
-        run: |
-          dotnet publish tests/Stub -c Release -r ${{ matrix.rid }} --self-contained false -p:PublishSingleFile=true -o run/stub
-          dotnet build tests/Checks -c Release -o run/checks
-      - name: Test with the stand-in engine
-        run: |
-          stub=run/stub/horizon-launcher${{ runner.os == 'Windows' && '.exe' || '' }}
-          set +e; bad=0
-          for s in files badfile rows newplayer signin meanwhile; do run/checks/Checks $s run/$s "$stub" 2>&1 | tee -a run/results.txt; [ ${PIPESTATUS[0]} = 0 ] || bad=1; done
-          exit $bad
-      - name: Test with the real engine
-        if: always()
-        run: |
-          set +e; bad=0
-          run/checks/Checks realdownload run/realdownload none 2>&1 | tee -a run/results.txt; [ ${PIPESTATUS[0]} = 0 ] || bad=1
-          real=$(ls -d run/realdownload/engine/* | head -1); echo "engine: $real"
-          for s in realmods realpack; do run/checks/Checks $s run/$s "$real" 2>&1 | tee -a run/results.txt; [ ${PIPESTATUS[0]} = 0 ] || bad=1; done
-          exit $bad
-      - name: Make the download
-        run: bash packaging/pack.sh ${{ matrix.rid }} "$( [[ $GITHUB_REF == refs/tags/v* ]] && echo ${GITHUB_REF_NAME#v} || echo 2.0.0 )" 2>&1 | tee run/pack.txt
-      - name: Open the finished app on a screen
-        timeout-minutes: 4
-        if: always()
-        run: bash packaging/open.sh ${{ matrix.rid }} 2>&1 | tee run/open.txt
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: "pictures-${{ matrix.os }}", path: "run/**/pictures/*.png\nrun/screen/*\nrun/*.txt" }
-      - uses: actions/upload-artifact@v4
-        with: { name: "download-${{ matrix.os }}", path: "dist/BillCraft-Launcher-*" }
+          - { os: windows-latest, rid: win-x64 }
+          - { os: ubuntu-latest, rid: linux-x64 }
+          - { os: macos-15-intel, rid: osx-x64 }
+    uses: ./.github/workflows/system.yml
+    with: { os: "${{ matrix.os }}", rid: "${{ matrix.rid }}" }
+  # GitHub often has no Apple-chip Mac free, so the other systems don't wait for it.
+  apple:
+    uses: ./.github/workflows/system.yml
+    with: { os: macos-latest, rid: osx-arm64 }
   pictures:
     if: always() && github.ref == 'refs/heads/cross-platform'
-    needs: build
+    needs: [build, apple]
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
       - uses: actions/download-artifact@v4
-        with: { pattern: pictures-*, path: pictures }
+        with: { pattern: "pictures-*", path: pictures }
       - name: Keep the newest pictures on a branch of their own
         run: |
           cd pictures; git init -q -b test-pictures; git add -A
@@ -72,8 +39,22 @@ jobs:
     permissions: { contents: write }
     steps:
       - uses: actions/download-artifact@v4
-        with: { pattern: download-*, merge-multiple: true, path: dist }
+        with: { pattern: "download-*", merge-multiple: true, path: dist }
       - run: |
           cd dist; sha256sum * > SHA256SUMS
           gh release create "$GITHUB_REF_NAME" * --repo "$GITHUB_REPOSITORY" --title "BillCraft Launcher ${GITHUB_REF_NAME#v}" --notes "Downloads for Windows, Mac and Linux."
+        env: { GH_TOKEN: "${{ github.token }}" }
+  add-apple:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [apple, release]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: download-osx-arm64, path: dist }
+      - run: |
+          cd dist; new=$(sha256sum *.dmg)
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS
+          echo "$new" >> SHA256SUMS
+          gh release upload "$GITHUB_REF_NAME" * --repo "$GITHUB_REPOSITORY" --clobber
         env: { GH_TOKEN: "${{ github.token }}" }

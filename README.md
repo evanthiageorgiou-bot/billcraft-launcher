@@ -28,7 +28,7 @@ It needs the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 dotnet run --project app
 ```
 
-`packaging/pack.sh` makes the download for the system it runs on. GitHub builds, tests and opens the app on Windows, Linux and both kinds of Mac after every change, and a tag such as `v2.0.0` publishes a release.
+`packaging/pack.sh` makes the download for the system it runs on. GitHub builds, tests and opens the app on Windows, Linux and Mac after every change, and a tag such as `v2.0.0` publishes a release.
 
 ## Folders
 
