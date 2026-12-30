@@ -78,10 +78,14 @@ public partial class MainWindow : Window
     {
         if (OperatingSystem.IsWindows())
         {
-            // The title bar is BillCraft's own; Windows still draws its three buttons on it.
+            // The title bar is BillCraft's own. Other systems keep theirs above it.
+            WindowDecorations = WindowDecorations.BorderOnly;
             ExtendClientAreaToDecorationsHint = true;
-            ExtendClientAreaTitleBarHeightHint = 42;
-            State.Margin = new Thickness(0, 0, 160, 0);
+            WindowButtons.IsVisible = true;
+            Press(Minimise, () => WindowState = WindowState.Minimized);
+            Press(Maximise, () => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized);
+            Press(CloseWindow, Close);
+            PropertyChanged += (_, e) => { if (e.Property == WindowStateProperty) MaximiseIcon.Data = (Geometry)this.FindResource(WindowState == WindowState.Maximized ? "I.Normal" : "I.Maximise"); };
             PropertyChanged += (_, e) => { if (e.Property == OffScreenMarginProperty) Root.Margin = OffScreenMargin; };
         }
         TitleBar.PointerPressed += (_, e) =>

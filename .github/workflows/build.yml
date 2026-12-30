@@ -29,25 +29,25 @@ jobs:
       - name: Test with the stand-in engine
         run: |
           stub=run/stub/horizon-launcher${{ runner.os == 'Windows' && '.exe' || '' }}
-          bad=0
-          for s in files badfile rows newplayer signin meanwhile; do run/checks/Checks $s run/$s "$stub" || bad=1; done
+          set +e; bad=0
+          for s in files badfile rows newplayer signin meanwhile; do run/checks/Checks $s run/$s "$stub" 2>&1 | tee -a run/results.txt; [ ${PIPESTATUS[0]} = 0 ] || bad=1; done
           exit $bad
       - name: Test with the real engine
         if: always()
         run: |
-          bad=0
-          run/checks/Checks realdownload run/realdownload none || bad=1
+          set +e; bad=0
+          run/checks/Checks realdownload run/realdownload none 2>&1 | tee -a run/results.txt; [ ${PIPESTATUS[0]} = 0 ] || bad=1
           real=$(ls -d run/realdownload/engine/* | head -1); echo "engine: $real"
-          for s in realmods realpack; do run/checks/Checks $s run/$s "$real" || bad=1; done
+          for s in realmods realpack; do run/checks/Checks $s run/$s "$real" 2>&1 | tee -a run/results.txt; [ ${PIPESTATUS[0]} = 0 ] || bad=1; done
           exit $bad
       - name: Make the download
-        run: bash packaging/pack.sh ${{ matrix.rid }} "$( [[ $GITHUB_REF == refs/tags/v* ]] && echo ${GITHUB_REF_NAME#v} || echo 2.0.0 )"
+        run: bash packaging/pack.sh ${{ matrix.rid }} "$( [[ $GITHUB_REF == refs/tags/v* ]] && echo ${GITHUB_REF_NAME#v} || echo 2.0.0 )" 2>&1 | tee run/pack.txt
       - name: Open the finished app on a screen
         if: always()
-        run: bash packaging/open.sh ${{ matrix.rid }}
+        run: bash packaging/open.sh ${{ matrix.rid }} 2>&1 | tee run/open.txt
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "pictures-${{ matrix.rid }}", path: "run/**/pictures/*.png\nrun/screen/*" }
+        with: { name: "pictures-${{ matrix.rid }}", path: "run/**/pictures/*.png\nrun/screen/*\nrun/*.txt" }
       - uses: actions/upload-artifact@v4
         with: { name: "download-${{ matrix.rid }}", path: "dist/BillCraft-Launcher-*" }
   pictures:

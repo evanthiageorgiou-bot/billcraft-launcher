@@ -20,4 +20,8 @@
   <StreamGeometry x:Key="I.Play">M8,5.14V19.14L19,12.14L8,5.14Z</StreamGeometry>
   <StreamGeometry x:Key="I.Back">M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z</StreamGeometry>
   <StreamGeometry x:Key="I.Delete">M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M7,6H17V19H7V6M9,8V17H11V8H9M13,8V17H15V8H13Z</StreamGeometry>
+  <StreamGeometry x:Key="I.Minimise">M20,14H4V10H20</StreamGeometry>
+  <StreamGeometry x:Key="I.Maximise">M4,4H20V20H4V4M6,8V18H18V8H6Z</StreamGeometry>
+  <StreamGeometry x:Key="I.Normal">M4,8H8V4H20V16H16V20H4V8M16,8V14H18V6H10V8H16M6,12V18H14V12H6Z</StreamGeometry>
+  <StreamGeometry x:Key="I.Close">M13.46,12L19,17.54V19H17.54L12,13.46L6.46,19H5V17.54L10.54,12L5,6.46V5H6.46L12,10.54L17.54,5H19V6.46L13.46,12Z</StreamGeometry>
 </ResourceDictionary>

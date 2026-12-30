@@ -1,6 +1,6 @@
 # BillCraft Launcher
 
-A Windows launcher for Minecraft: Java Edition. The built-in version plays through [Horizon](https://github.com/horizon-rust/horizon), and you can add modpacks and versions of your own.
+A launcher for Minecraft: Java Edition on Windows, Mac and Linux. The built-in version plays through [Horizon](https://github.com/horizon-rust/horizon), and you can add modpacks and versions of your own.
 
 ![BillCraft Launcher](docs/img/home.png)
 
@@ -16,20 +16,25 @@ You need your own copy of Minecraft: Java Edition. The first time you press Laun
 
 The layout is inspired by [X Minecraft Launcher](https://github.com/Voxelum/x-minecraft-launcher). BillCraft's code is its own.
 
-## Build and install
+## Download
 
-It builds with the C# compiler that comes with Windows.
+Get it from the [website](https://evanthiageorgiou-bot.github.io/billcraft-launcher/) or the [releases](https://github.com/evanthiageorgiou-bot/billcraft-launcher/releases/latest).
 
-```powershell
-powershell -ExecutionPolicy Bypass -File build.ps1
-powershell -ExecutionPolicy Bypass -File install.ps1
+## Build
+
+It needs the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+
+```
+dotnet run --project app
 ```
 
-`install.ps1` copies the app to your user folder and adds it to the Start menu.
+`packaging/pack.sh` makes the download for the system it runs on. GitHub builds, tests and opens the app on Windows, Linux and both kinds of Mac after every change, and a tag such as `v2.0.0` publishes a release.
 
 ## Folders
 
-- `src`: the launcher
-- `docs`: the website, served by GitHub Pages. `docs/download` holds the built app, so copy a new build there after changing `src`.
-
+- `app/Core`: everything without a window: the engine, Modrinth, mod files, settings
+- `app/UI`: the window, made with [Avalonia](https://avaloniaui.net)
+- `tests`: a stand-in engine, and checks that click through the real window
+- `packaging`: turns a build into a download
+- `docs`: the website, served by GitHub Pages
 Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Not made by the Horizon team.

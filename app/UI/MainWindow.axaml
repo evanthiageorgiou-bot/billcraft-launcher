@@ -82,6 +82,9 @@
       <DockPanel x:Name="TitleBar" Grid.ColumnSpan="2" LastChildFill="False" Background="#4D000000">
         <Border x:Name="Mark" Width="22" Height="22" BorderBrush="#A4DC69" BorderThickness="3" Padding="3" Margin="25,0,0,0"><Border Background="#A4DC69"/></Border>
         <TextBlock Text="BillCraft Launcher" FontWeight="SemiBold" VerticalAlignment="Center" Margin="26,0,0,0"/>
+        <StackPanel x:Name="WindowButtons" DockPanel.Dock="Right" Orientation="Horizontal" IsVisible="False">
+          <Button x:Name="Minimise" Classes="window" AutomationProperties.Name="Minimise"><PathIcon Data="{StaticResource I.Minimise}"/></Button><Button x:Name="Maximise" Classes="window" AutomationProperties.Name="Maximise"><PathIcon x:Name="MaximiseIcon" Data="{StaticResource I.Maximise}"/></Button><Button x:Name="CloseWindow" Classes="window close" AutomationProperties.Name="Close"><PathIcon Data="{StaticResource I.Close}"/></Button>
+        </StackPanel>
         <StackPanel x:Name="State" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,24,0"><Ellipse x:Name="Dot" Width="8" Height="8" Margin="0,1,8,0"/><TextBlock x:Name="Badge" Classes="light" FontSize="13"/></StackPanel>
       </DockPanel>
 

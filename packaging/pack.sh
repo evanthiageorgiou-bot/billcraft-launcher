@@ -18,7 +18,7 @@ case $rid in
     chmod +x "$build/appimagetool"
     ARCH=x86_64 "$build/appimagetool" --appimage-extract-and-run "$dir" "$out/BillCraft-Launcher-Linux.AppImage" ;;
   osx-*)
-    dotnet publish "$root/app" -c Release -r "$rid" --self-contained true -p:DebugType=none -p:Version="$version" -o "$build/files"
+    dotnet publish "$root/app" -c Release -r "$rid" --self-contained true -p:DebugType=none -p:PublishReadyToRun=true -p:Version="$version" -o "$build/files"
     app="$build/BillCraft Launcher.app"; mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
     cp -R "$build/files/" "$app/Contents/MacOS/"
     sed "s/VERSION/$version/" "$root/packaging/Info.plist" > "$app/Contents/Info.plist"
