@@ -68,6 +68,8 @@ namespace BillCraft
                 Find<ItemsControl>("ShotFaces").ItemsSource = seen.Shots;
                 Show("NoShots", seen.Shots.Count == 0);
                 Find<ItemsControl>("ModFaces").ItemsSource = seen.Mods.Take(18).ToList();
+                Motion.Cascade(Find<ItemsControl>("ModFaces"), 0, 22);
+                Motion.Cascade(Find<ItemsControl>("ShotFaces"), 0, 60);
                 var servers = engine.Servers(v.Id);
                 if (v.Minecraft == null)
                 {

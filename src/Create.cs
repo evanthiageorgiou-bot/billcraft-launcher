@@ -118,6 +118,7 @@ namespace BillCraft
                 if (!still()) return;
                 Find<TextBlock>("PickText").Text = others.Count == 0 ? "No versions from other launchers were found on this PC." : "This copies the worlds, mods, packs and settings. The other launcher keeps its own.";
                 Find<ItemsControl>("PickRows").ItemsSource = others.Select(o => new Row { Title = o.Name, Detail = o.Launcher + (o.Minecraft == null ? "" : ", " + o.Minecraft), Item = o, First = "Copy" }).ToList();
+                Motion.Cascade(Find<ItemsControl>("PickRows"));
             }, Find<TextBlock>("PickText"));
         }
     }

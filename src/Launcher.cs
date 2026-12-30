@@ -24,7 +24,7 @@ namespace BillCraft
         static readonly string ChoiceFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "BillCraft.choice.txt");
         const string IconFile = "billcraft-icon"; // a modpack's picture, kept in its folder
         static readonly string[] Pages = { "HomePage", "ContentPage", "StorePage", "ListPage", "SettingsPage" };
-        static readonly string[] Panels = { "CreatePanel", "PickPanel", "AskPanel" };
+        static readonly string[] Panels = { "CreatePanel", "PickPanel", "AskPanel" }, Animated = Panels.Concat(new[] { "SignInPanel" }).ToArray();
 
         public readonly Window Window;
         readonly Engine engine = new Engine();
@@ -39,13 +39,14 @@ namespace BillCraft
         Mode mode = Mode.Find("smooth");
         string background = "glow", wanted;
         string page = "HomePage", code, link;
-        bool busy, playing, cancelled;
+        bool busy, playing, cancelled, railShown;
         DateTime started;
 
         public Launcher()
         {
             using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("Window.xaml"))
-                Window = (Window)XamlReader.Load(s);
+            using (var r = new StreamReader(s))
+                Window = (Window)XamlReader.Parse(Motion.Prepare(r.ReadToEnd()));
             status = Find<TextBlock>("Status");
             settings = new GameSettings(TestGameDir ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "horizon"));
             ReadChoice();
@@ -57,6 +58,7 @@ namespace BillCraft
             SetUpLists();
             SetUpCreate();
             SetUpSettings();
+            SetUpAmbience();
             watch.Tick += delegate
             {
                 if (!GameOpened()) return;
@@ -70,13 +72,37 @@ namespace BillCraft
             {
                 if (engine.Present) Load("start", async () => { await Task.WhenAll(ShowPlayer(), LoadVersions()); ShowHome(); }, null);
                 else ShowHome();
+                Enter("HomePage");
             };
             Refresh();
         }
 
         T Find<T>(string name) { return (T)Window.FindName(name); }
         void Click(string button, Action action) { Find<ButtonBase>(button).Click += delegate { Guard(action); }; }
-        void Show(string name, bool on) { Find<FrameworkElement>(name).Visibility = on ? Visibility.Visible : Visibility.Collapsed; }
+        void Show(string name, bool on)
+        {
+            if (Animated.Contains(name)) { Motion.Panel(Find<Border>(name), on); return; }
+            var e = Find<FrameworkElement>(name);
+            if (name == "Toast" && on && e.Visibility != Visibility.Visible) Motion.Rise(e, 0, 40);
+            e.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        /// The background drifts and Launch glows, but only while the window is in use:
+        /// never behind another window, minimised or during a game.
+        void SetUpAmbience()
+        {
+            var move = ((TransformGroup)Find<Image>("Scene").RenderTransform).Children;
+            foreach (ScaleTransform s in move.OfType<ScaleTransform>()) s.ScaleX = s.ScaleY = 1.22; // room to move in
+            var loop = new Motion.Loop(Window)
+                .Sway(Find<Image>("Scene"), "(UIElement.RenderTransform).(TransformGroup.Children)[1].(RotateTransform.Angle)", -5, 5, 19)
+                .Sway(Find<Image>("Scene"), "(UIElement.RenderTransform).(TransformGroup.Children)[2].(TranslateTransform.X)", -46, 46, 14)
+                .Sway(Find<Image>("Scene"), "(UIElement.RenderTransform).(TransformGroup.Children)[2].(TranslateTransform.Y)", -26, 26, 11)
+                .Sway(Find<FrameworkElement>("LaunchGlow"), "Opacity", 0.22, 0.8, 1.7);
+            Action look = () => loop.Run(Window.IsActive && Window.WindowState != WindowState.Minimized && !playing);
+            Window.Activated += delegate { look(); };
+            Window.Deactivated += delegate { look(); };
+            Window.StateChanged += delegate { look(); };
+        }
 
         void SetUpFrame()
         {
@@ -155,6 +181,16 @@ namespace BillCraft
             if (name == "HomePage") ShowHome();
             else if (name == "StorePage") OpenStore();
             else if (name == "SettingsPage") ShowSettings();
+            Enter(name);
+        }
+
+        /// A page glides in; the home page brings its cards in one by one.
+        void Enter(string name)
+        {
+            if (name != "HomePage") { Motion.Rise(Find<FrameworkElement>(name), 0, 22, 300); return; }
+            var n = 0;
+            foreach (var part in new[] { "VersionName", "CardMods", "CardShots", "CardWorlds", "CardPacks", "CardShaders", "CardServers", "CardGraphics" })
+                Motion.Rise(Find<FrameworkElement>(part), 45 * n++, 24, 380);
         }
 
         // Versions
@@ -174,6 +210,8 @@ namespace BillCraft
         {
             var rows = versions.Select(v => new Row { Title = v.Name, Item = v, Chosen = v == current, Icon = v.BuiltIn ? Art.ReadLogo() : Art.ReadFile(Path.Combine(v.Home, IconFile), 90) }).ToList();
             Find<ItemsControl>("Rail").ItemsSource = rows;
+            if (!railShown) Motion.Cascade(Find<ItemsControl>("Rail"), 0, 55);
+            railShown = true;
         }
 
         void Choose(GameVersion v)
@@ -411,6 +449,7 @@ namespace BillCraft
                 if (!still()) return;
                 Find<TextBlock>("PickText").Text = players.Count == 0 ? "Sign in with the Microsoft account that owns Minecraft: Java Edition." : "The game plays as the account you choose.";
                 Find<ItemsControl>("PickRows").ItemsSource = players.Select(p => new Row { Title = p.Name, Detail = "Microsoft account", Item = p, First = p.Selected ? "Playing" : "Play as", FirstOn = !p.Selected, Third = "Sign out" }).ToList();
+                Motion.Cascade(Find<ItemsControl>("PickRows"));
             }, Find<TextBlock>("PickText"));
         }
 

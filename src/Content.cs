@@ -14,7 +14,7 @@ namespace BillCraft
     partial class Launcher
     {
         string kind = "mod";
-        bool settingUp;
+        bool settingUp, ownedFresh;
         List<Mod> added = new List<Mod>();
         HashSet<string> brought = new HashSet<string>(); // projects of mods that came with a modpack or by hand
 
@@ -66,6 +66,7 @@ namespace BillCraft
             Find<TextBlock>("ContentTitle").Text = current.Name;
             Show("PackWorld", which == "datapack");
             Show("UpdateAll", which != "datapack");
+            ownedFresh = true;
             ShowOwned();
             ShowFound(0);
         }
@@ -113,6 +114,8 @@ namespace BillCraft
                 }
                 if (!still()) return;
                 Find<ItemsControl>("Owned").ItemsSource = rows;
+                if (ownedFresh) Motion.Cascade(Find<ItemsControl>("Owned"), 0, 24); // not again after each change
+                ownedFresh = false;
                 count.Text = Many(rows.Count, KindName(k));
                 brought = new HashSet<string>();
                 MarkAdded();
@@ -226,6 +229,7 @@ namespace BillCraft
                 }).ToList();
                 var all = (skip == 0 ? new List<Row>() : list.ItemsSource.Cast<Row>()).Concat(rows).ToList();
                 list.ItemsSource = all;
+                Motion.Cascade(list, skip);
                 if (skip == 0) Find<ScrollViewer>("FoundScroll").ScrollToTop();
                 info.Text = all.Count == 0 ? "Nothing found for " + v.Name + "." : "";
                 Show("FoundMore", all.Count < total);

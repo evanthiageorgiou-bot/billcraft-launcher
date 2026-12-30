@@ -30,7 +30,8 @@ namespace BillCraft
         public bool FirstOn { get { return firstOn; } set { firstOn = value; Changed("FirstOn"); } }
         public bool Chosen { get { return chosen; } set { chosen = value; Changed("Chosen"); } }
         public ImageSource Icon { get { return icon; } set { icon = value; Changed("Icon"); Changed("HasIcon"); } }
-        public ImageSource Banner { get { return banner; } set { banner = value; Changed("Banner"); } }
+        public ImageSource Banner { get { return banner; } set { banner = value; Changed("Banner"); Changed("HasBanner"); } }
+        public bool HasBanner { get { return banner != null; } }
         public bool HasIcon { get { return icon != null; } }
 
         public string FirstName { get { return First + " " + Title; } }

@@ -10,6 +10,7 @@ namespace BillCraft
     partial class Launcher
     {
         string listing = "worlds";
+        bool listFresh;
 
         void SetUpLists()
         {
@@ -49,6 +50,7 @@ namespace BillCraft
             Show("ListFolder", which != "servers");
             Find<ItemsControl>("ListRows").ItemsSource = null;
             Find<ItemsControl>("Gallery").ItemsSource = null;
+            listFresh = true;
             ShowList();
         }
 
@@ -71,6 +73,8 @@ namespace BillCraft
                         System.Threading.Tasks.Task.Run(() => { var i = Art.ReadFile(s.Path, 520); Window.Dispatcher.BeginInvoke(new Action(() => row.Icon = i)); });
                         return row;
                     }).ToList();
+                    if (listFresh) Motion.Cascade(Find<ItemsControl>("Gallery"), 0, 45);
+                    listFresh = false;
                     info.Text = shots.Count == 0 ? "No screenshots yet. Press F2 in the game to take one." : "";
                     return;
                 }
@@ -85,6 +89,8 @@ namespace BillCraft
                     rows = (await engine.Servers(v.Id)).Select((s, n) => new Row { Title = s.Name, Detail = s.Address, Item = new KeyValue { Position = n + 1, Server = s }, First = "Join", Third = "Remove" }).ToArray();
                 if (!still()) return;
                 Find<ItemsControl>("ListRows").ItemsSource = rows;
+                if (listFresh) Motion.Cascade(Find<ItemsControl>("ListRows"));
+                listFresh = false;
                 info.Text = rows.Length > 0 ? "" : which == "worlds" ? "No worlds yet. Press Launch and make one." : "No servers yet. Add one above.";
             }, info);
         }

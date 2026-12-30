@@ -36,7 +36,7 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Grid>
+            <Grid x:Name="Whole" RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><ScaleTransform/></Grid.RenderTransform>
               <Border CornerRadius="6" Background="{TemplateBinding Background}"/>
               <Border x:Name="Tint" CornerRadius="6" Background="White" Opacity="0"/>
               <Border x:Name="Ring" CornerRadius="6" BorderThickness="2" BorderBrush="Transparent" Padding="{TemplateBinding Padding}">
@@ -44,8 +44,8 @@
               </Border>
             </Grid>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tint" Property="Opacity" Value="0.1"/></Trigger>
-              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Tint" Property="Opacity" Value="0.2"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Tint" Storyboard.TargetProperty="Opacity" To="0.13" Duration="0:0:0.16"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Tint" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.25"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Whole" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="0.95" Duration="0:0:0.08"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation><DoubleAnimation Storyboard.TargetName="Whole" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="0.95" Duration="0:0:0.08"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Whole" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.22"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation><DoubleAnimation Storyboard.TargetName="Whole" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.22"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
               <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Ring" Property="BorderBrush" Value="White"/></Trigger>
               <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
               <Trigger Property="Content" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></Trigger>
@@ -138,13 +138,13 @@
         <ControlTemplate TargetType="CheckBox">
           <StackPanel Orientation="Horizontal" Background="Transparent">
             <Border x:Name="Track" Width="40" Height="22" CornerRadius="11" Background="#555A56" BorderThickness="2" BorderBrush="Transparent">
-              <Ellipse x:Name="Knob" Width="14" Height="14" Fill="White" HorizontalAlignment="Left" Margin="2,0"/>
+              <Ellipse x:Name="Knob" Width="14" Height="14" Fill="White" HorizontalAlignment="Left" Margin="2,0"><Ellipse.RenderTransform><TranslateTransform/></Ellipse.RenderTransform></Ellipse>
             </Border>
             <ContentPresenter x:Name="Words" Margin="10,0,0,0" VerticalAlignment="Center"/>
           </StackPanel>
           <ControlTemplate.Triggers>
             <Trigger Property="Content" Value="{x:Null}"><Setter TargetName="Words" Property="Visibility" Value="Collapsed"/></Trigger>
-            <Trigger Property="IsChecked" Value="True"><Setter TargetName="Track" Property="Background" Value="#43A047"/><Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/></Trigger>
+            <Trigger Property="IsChecked" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Knob" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="18" Duration="0:0:0.22"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.6"/></DoubleAnimation.EasingFunction></DoubleAnimation><ColorAnimation Storyboard.TargetName="Track" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#43A047" Duration="0:0:0.18"/></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Knob" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="0" Duration="0:0:0.22"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.6"/></DoubleAnimation.EasingFunction></DoubleAnimation><ColorAnimation Storyboard.TargetName="Track" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#555A56" Duration="0:0:0.18"/></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Track" Property="BorderBrush" Value="White"/></Trigger>
             <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
           </ControlTemplate.Triggers>
@@ -160,11 +160,11 @@
       <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
       <Setter Property="Template"><Setter.Value>
         <ControlTemplate TargetType="RadioButton">
-          <Border x:Name="Body" Padding="16,10,16,9" BorderThickness="0,0,0,2" BorderBrush="Transparent" Background="Transparent"><ContentPresenter HorizontalAlignment="Center"/></Border>
+          <Border x:Name="Body" Background="Transparent"><Grid><ContentPresenter HorizontalAlignment="Center" Margin="16,10,16,11"/><Border x:Name="Under" Height="2" CornerRadius="1" VerticalAlignment="Bottom" Background="{StaticResource Green}" RenderTransformOrigin="0.5,0.5"><Border.RenderTransform><ScaleTransform ScaleX="0"/></Border.RenderTransform></Border></Grid></Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="White"/></Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Body" Property="Background" Value="#26FFFFFF"/></Trigger>
-            <Trigger Property="IsChecked" Value="True"><Setter TargetName="Body" Property="BorderBrush" Value="{StaticResource Green}"/><Setter Property="Foreground" Value="#8BE08F"/></Trigger>
+            <Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="#8BE08F"/><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Under" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.26"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Under" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="0" Duration="0:0:0.18"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value></Setter>
@@ -177,9 +177,9 @@
       <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
       <Setter Property="Template"><Setter.Value>
         <ControlTemplate TargetType="RadioButton">
-          <Border x:Name="Body" Background="#1FFFFFFF" BorderBrush="Transparent" BorderThickness="2" CornerRadius="10" Padding="14,12"><ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/></Border>
+          <Border x:Name="Body" Background="#1FFFFFFF" BorderBrush="Transparent" BorderThickness="2" CornerRadius="10" Padding="14,12" RenderTransformOrigin="0.5,0.5"><Border.RenderTransform><ScaleTransform/></Border.RenderTransform><ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/></Border>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Body" Property="Background" Value="#33FFFFFF"/></Trigger>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Body" Property="Background" Value="#33FFFFFF"/><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Body" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.02" Duration="0:0:0.16"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation><DoubleAnimation Storyboard.TargetName="Body" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.02" Duration="0:0:0.16"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Body" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.22"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation><DoubleAnimation Storyboard.TargetName="Body" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.22"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
             <Trigger Property="IsChecked" Value="True"><Setter TargetName="Body" Property="Background" Value="#334CAF50"/><Setter TargetName="Body" Property="BorderBrush" Value="{StaticResource Green}"/></Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Body" Property="BorderBrush" Value="White"/></Trigger>
           </ControlTemplate.Triggers>
@@ -212,9 +212,9 @@
       <Setter Property="Margin" Value="5"/>
       <Setter Property="Template"><Setter.Value>
         <ControlTemplate TargetType="Button">
-          <Border x:Name="Body" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="18,15"><ContentPresenter/></Border>
+          <Border x:Name="Body" Background="#C7161817" BorderBrush="#24FFFFFF" BorderThickness="1" CornerRadius="10" Padding="18,15"><Border.RenderTransform><TranslateTransform/></Border.RenderTransform><ContentPresenter/></Border>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Body" Property="BorderBrush" Value="#804CAF50"/><Setter TargetName="Body" Property="Background" Value="#CC1D201E"/></Trigger>
+            <Trigger Property="IsMouseOver" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Body" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="-4" Duration="0:0:0.2"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation><ColorAnimation Storyboard.TargetName="Body" Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)" To="#B34CAF50" Duration="0:0:0.18"/><ColorAnimation Storyboard.TargetName="Body" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#E6202422" Duration="0:0:0.18"/></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Body" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="0" Duration="0:0:0.28"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation><ColorAnimation Storyboard.TargetName="Body" Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)" To="#24FFFFFF" Duration="0:0:0.18"/><ColorAnimation Storyboard.TargetName="Body" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#C7161817" Duration="0:0:0.18"/></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Body" Property="BorderBrush" Value="White"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -227,27 +227,27 @@
         <Border CornerRadius="8" Background="{Binding Tint}"><TextBlock Text="{Binding Initials}" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
         <Border CornerRadius="8" x:Name="Picture" Visibility="Collapsed" RenderOptions.BitmapScalingMode="HighQuality"><Border.Background><ImageBrush ImageSource="{Binding Icon}" Stretch="UniformToFill"/></Border.Background></Border>
       </Grid>
-      <DataTemplate.Triggers><DataTrigger Binding="{Binding HasIcon}" Value="True"><Setter TargetName="Picture" Property="Visibility" Value="Visible"/></DataTrigger></DataTemplate.Triggers>
+      <DataTemplate.Triggers><DataTrigger Binding="{Binding HasIcon}" Value="True"><Setter TargetName="Picture" Property="Visibility" Value="Visible"/><DataTrigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Picture" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.35"/></Storyboard></BeginStoryboard></DataTrigger.EnterActions></DataTrigger></DataTemplate.Triggers>
     </DataTemplate>
     <DataTemplate x:Key="SmallTile"><ContentControl Content="{Binding}" ContentTemplate="{StaticResource Tile}" Width="30" Height="30" Margin="0,0,6,6" Focusable="False" ToolTip="{Binding Title}"/></DataTemplate>
 
     <DataTemplate x:Key="RailItem">
       <Grid Height="54">
-        <Border x:Name="Pill" Width="4" Height="28" CornerRadius="0,3,3,0" Background="White" HorizontalAlignment="Left" Visibility="Collapsed"/>
+        <Border x:Name="Pill" Width="4" Height="28" CornerRadius="0,3,3,0" Background="White" HorizontalAlignment="Left" RenderTransformOrigin="0.5,0.5"><Border.RenderTransform><ScaleTransform ScaleY="0"/></Border.RenderTransform></Border>
         <Button Width="46" Height="46" Cursor="Hand" ToolTip="{Binding Title}" ToolTipService.Placement="Right" AutomationProperties.Name="{Binding Title}" FocusVisualStyle="{x:Null}" Foreground="White">
           <Button.Template>
             <ControlTemplate TargetType="Button">
-              <Border x:Name="Edge" CornerRadius="11" BorderThickness="2" BorderBrush="Transparent" Padding="2"><ContentControl Content="{Binding}" ContentTemplate="{StaticResource Tile}" Focusable="False"/></Border>
+              <Border x:Name="Edge" CornerRadius="11" BorderThickness="2" BorderBrush="Transparent" Padding="2" RenderTransformOrigin="0.5,0.5"><Border.RenderTransform><ScaleTransform/></Border.RenderTransform><ContentControl Content="{Binding}" ContentTemplate="{StaticResource Tile}" Focusable="False"/></Border>
               <ControlTemplate.Triggers>
                 <DataTrigger Binding="{Binding Chosen}" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="#4CAF50"/></DataTrigger>
-                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="#99FFFFFF"/></Trigger>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="#99FFFFFF"/><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Edge" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.1" Duration="0:0:0.22"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.6"/></DoubleAnimation.EasingFunction></DoubleAnimation><DoubleAnimation Storyboard.TargetName="Edge" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.1" Duration="0:0:0.22"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.6"/></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Edge" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.2"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation><DoubleAnimation Storyboard.TargetName="Edge" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.2"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
                 <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="White"/></Trigger>
               </ControlTemplate.Triggers>
             </ControlTemplate>
           </Button.Template>
         </Button>
       </Grid>
-      <DataTemplate.Triggers><DataTrigger Binding="{Binding Chosen}" Value="True"><Setter TargetName="Pill" Property="Visibility" Value="Visible"/></DataTrigger></DataTemplate.Triggers>
+      <DataTemplate.Triggers><DataTrigger Binding="{Binding Chosen}" Value="True"><DataTrigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Pill" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.28"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.6"/></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></DataTrigger.EnterActions><DataTrigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Pill" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="0" Duration="0:0:0.16"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></DataTrigger.ExitActions></DataTrigger></DataTemplate.Triggers>
     </DataTemplate>
 
     <!-- Something on this PC: switch it on or off, or remove it. -->
@@ -286,11 +286,11 @@
     </DataTemplate>
 
     <DataTemplate x:Key="PackCard">
-      <Border Width="252" Margin="0,0,14,14" Style="{StaticResource Panelled}">
+      <Border x:Name="Card" Width="252" Margin="0,4,14,14" Background="#D9161817" BorderBrush="#24FFFFFF" BorderThickness="1" CornerRadius="10"><Border.RenderTransform><TranslateTransform/></Border.RenderTransform>
         <StackPanel>
           <Border Height="126" CornerRadius="9,9,0,0" Background="{Binding Tint}">
             <Grid>
-              <Border CornerRadius="9,9,0,0" RenderOptions.BitmapScalingMode="HighQuality"><Border.Background><ImageBrush ImageSource="{Binding Banner}" Stretch="UniformToFill"/></Border.Background></Border>
+              <Border x:Name="Banner" Opacity="0" CornerRadius="9,9,0,0" RenderOptions.BitmapScalingMode="HighQuality"><Border.Background><ImageBrush ImageSource="{Binding Banner}" Stretch="UniformToFill"/></Border.Background></Border>
               <Border Background="#CC000000" CornerRadius="10" Padding="9,3" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8"><TextBlock Text="{Binding Badge}" FontSize="12" FontWeight="SemiBold"/></Border>
             </Grid>
           </Border>
@@ -308,6 +308,7 @@
           </DockPanel>
         </StackPanel>
       </Border>
+    <DataTemplate.Triggers><DataTrigger Binding="{Binding HasBanner}" Value="True"><DataTrigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Banner" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.4"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></DataTrigger.EnterActions></DataTrigger><Trigger SourceName="Card" Property="IsMouseOver" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Card" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="-5" Duration="0:0:0.2"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation><ColorAnimation Storyboard.TargetName="Card" Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)" To="#B34CAF50" Duration="0:0:0.18"/></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Card" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="0" Duration="0:0:0.28"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation><ColorAnimation Storyboard.TargetName="Card" Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)" To="#24FFFFFF" Duration="0:0:0.18"/></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger></DataTemplate.Triggers>
     </DataTemplate>
 
     <DataTemplate x:Key="Shot">
@@ -325,8 +326,8 @@
     </DataTemplate>
   </Window.Resources>
 
-  <Grid x:Name="Root">
-    <Image x:Name="Scene" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+  <Grid x:Name="Root" ClipToBounds="True">
+    <Image x:Name="Scene" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="Linear" RenderTransformOrigin="0.5,0.5"><Image.RenderTransform><TransformGroup><ScaleTransform/><RotateTransform/><TranslateTransform/></TransformGroup></Image.RenderTransform></Image>
     <Border x:Name="Shade" Background="#8C121212"/>
     <Grid>
       <Grid.ColumnDefinitions><ColumnDefinition Width="72"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -378,17 +379,20 @@
               <TextBlock Style="{StaticResource Glyph}" Text="&#xE81C;" Margin="0,0,12,0"/><StackPanel><TextBlock Style="{StaticResource Caption}" Text="LAST PLAYED"/><TextBlock x:Name="LastPlayed" FontWeight="SemiBold"/></StackPanel>
             </StackPanel>
             <Grid DockPanel.Dock="Right" Width="250" Height="52">
+              <Ellipse x:Name="LaunchGlow" Margin="-34,-30" IsHitTestVisible="False" Opacity="0.35"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#B34CE05A" Offset="0.25"/><GradientStop Color="#004CE05A" Offset="1"/></RadialGradientBrush></Ellipse.Fill></Ellipse>
               <Button x:Name="Play" Foreground="White" Cursor="Hand" FocusVisualStyle="{x:Null}" FontSize="18" FontWeight="Bold">
                 <Button.Template><ControlTemplate TargetType="Button">
-                  <Border x:Name="Body" CornerRadius="26" Background="#43A047" BorderThickness="2" BorderBrush="Transparent">
+                  <Border x:Name="Body" CornerRadius="26" Background="#43A047" BorderThickness="2" BorderBrush="Transparent" RenderTransformOrigin="0.5,0.5"><Border.RenderTransform><ScaleTransform/></Border.RenderTransform>
+                    <Grid><Grid.Clip><RectangleGeometry Rect="0,0,246,48" RadiusX="24" RadiusY="24"/></Grid.Clip>
+                    <Rectangle x:Name="Shine" Width="70" HorizontalAlignment="Left" IsHitTestVisible="False"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0.25"><GradientStop Color="#00FFFFFF" Offset="0"/><GradientStop Color="#66FFFFFF" Offset="0.5"/><GradientStop Color="#00FFFFFF" Offset="1"/></LinearGradientBrush></Rectangle.Fill><Rectangle.RenderTransform><TranslateTransform X="-90"/></Rectangle.RenderTransform></Rectangle>
                     <DockPanel>
                       <Border Width="36" Height="36" CornerRadius="18" Background="#40FFFFFF" Margin="6,0,0,0"><TextBlock Style="{StaticResource Glyph}" Text="&#xE768;" FontSize="16" Margin="2,0,0,0"/></Border>
                       <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,46,1"/>
-                    </DockPanel>
+                    </DockPanel></Grid>
                   </Border>
                   <ControlTemplate.Triggers>
-                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Body" Property="Background" Value="#4DB352"/></Trigger>
-                    <Trigger Property="IsPressed" Value="True"><Setter TargetName="Body" Property="Background" Value="#388E3C"/></Trigger>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Body" Property="Background" Value="#4DB352"/><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Body" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.03" Duration="0:0:0.2"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation><DoubleAnimation Storyboard.TargetName="Body" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.03" Duration="0:0:0.2"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation><DoubleAnimation Storyboard.TargetName="Shine" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" From="-90" To="270" Duration="0:0:0.7"/></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Body" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.25"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation><DoubleAnimation Storyboard.TargetName="Body" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.25"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+                    <Trigger Property="IsPressed" Value="True"><Setter TargetName="Body" Property="Background" Value="#388E3C"/><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Body" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="0.96" Duration="0:0:0.08"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation><DoubleAnimation Storyboard.TargetName="Body" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="0.96" Duration="0:0:0.08"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Body" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.03" Duration="0:0:0.2"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation><DoubleAnimation Storyboard.TargetName="Body" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.03" Duration="0:0:0.2"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
                     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Body" Property="BorderBrush" Value="White"/></Trigger>
                     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Body" Property="Background" Value="#4A5A4B"/></Trigger>
                   </ControlTemplate.Triggers>
@@ -440,7 +444,7 @@
               <TextBlock DockPanel.Dock="Bottom" Text="Join a server" Foreground="#8BE08F" FontWeight="SemiBold" HorizontalAlignment="Right"/><TextBlock x:Name="ServersCount" Margin="0,8,0,0" Foreground="#D5D8D6"/></DockPanel></Button>
           </UniformGrid>
 
-          <Border Style="{StaticResource Panelled}" Margin="0,5" Padding="18,15">
+          <Border x:Name="CardGraphics" Style="{StaticResource Panelled}" Margin="0,5" Padding="18,15">
             <StackPanel>
               <DockPanel Margin="0,0,0,12">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><CheckBox x:Name="Steady" Style="{StaticResource Switch}" Content="Steady 60 FPS" Foreground="White"/><Button x:Name="Restore" Style="{StaticResource Flat}" Margin="18,0,0,0" Content="Restore my old settings"/></StackPanel>

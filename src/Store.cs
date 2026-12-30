@@ -77,6 +77,7 @@ namespace BillCraft
                 }).ToList();
                 var all = (skip == 0 ? new List<Row>() : list.ItemsSource.Cast<Row>()).Concat(rows).ToList();
                 list.ItemsSource = all;
+                Motion.Cascade(list, skip, 45);
                 if (skip == 0) Find<ScrollViewer>("StoreScroll").ScrollToTop();
                 info.Text = all.Count == 0 ? "No modpacks match that." : "";
                 Show("StoreMore", all.Count < found.Total);
