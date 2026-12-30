@@ -15,7 +15,9 @@ case $rid in
     screencapture -x screen.png || echo "no screenshot allowed here"
     pgrep -fl "BillCraft Launcher" ;;
   win-*)
-    "$root/dist/BillCraft-Launcher-Windows.exe" & sleep 15
+    "$root/dist/BillCraft-Launcher-Windows.exe" > log.txt 2>&1 & app=$!; sleep 15
     powershell -NoProfile -Command '$p=Get-Process | Where-Object MainWindowTitle -eq "BillCraft Launcher"; if(-not $p){ "no window"; exit 1 }; "window open, $([int]($p.WorkingSet64/1MB)) MB"' ;;
 esac
-code=$?; cat log.txt 2>/dev/null; exit $code
+code=$?; cat log.txt 2>/dev/null
+[ -n "${app:-}" ] && kill "$app" 2>/dev/null # left open, it would hold the step up
+exit $code
