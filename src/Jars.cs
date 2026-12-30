@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
 
 namespace BillCraft
 {
@@ -20,6 +22,55 @@ namespace BillCraft
             Directory.CreateDirectory(folder);
             File.Copy(file, Path.Combine(folder, Path.GetFileName(file)), true);
             return Path.GetFileName(file);
+        }
+
+        public class About { public string Name; public byte[] Picture; }
+
+        /// A mod's own name and picture, or a pack's picture, read from inside its file.
+        public static About Look(string file)
+        {
+            var about = new About();
+            try
+            {
+                using (var jar = ZipFile.OpenRead(file))
+                {
+                    var picture = "pack.png";
+                    var fabric = jar.GetEntry("fabric.mod.json") ?? jar.GetEntry("quilt.mod.json");
+                    var forge = jar.GetEntry("META-INF/neoforge.mods.toml") ?? jar.GetEntry("META-INF/mods.toml");
+                    if (fabric != null)
+                    {
+                        var text = Encoding.UTF8.GetString(Bytes(fabric));
+                        about.Name = First(text, "\"name\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
+                        picture = First(text, "\"icon\"\\s*:\\s*\"([^\"]+)\"") ?? First(text, "\"icon\"\\s*:\\s*\\{[^}]*\"([^\"]+\\.png)\"") ?? picture;
+                    }
+                    else if (forge != null)
+                    {
+                        var text = Encoding.UTF8.GetString(Bytes(forge));
+                        about.Name = First(text, "displayName\\s*=\\s*[\"']([^\"'\\r\\n]+)");
+                        picture = First(text, "logoFile\\s*=\\s*[\"']([^\"'\\r\\n]+)") ?? picture;
+                    }
+                    var entry = jar.GetEntry(picture.Replace("./", "").TrimStart('/'));
+                    if (entry != null) about.Picture = Bytes(entry);
+                }
+            }
+            catch (InvalidDataException) { }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            return about;
+        }
+
+        static string First(string text, string pattern)
+        {
+            var m = Regex.Match(text, pattern);
+            if (!m.Success) return null;
+            try { return Regex.Unescape(m.Groups[1].Value); }
+            catch (ArgumentException) { return m.Groups[1].Value; }
+        }
+
+        static byte[] Bytes(ZipArchiveEntry entry)
+        {
+            if (entry.Length > 8 << 20) return new byte[0]; // no icon is that big
+            using (var s = entry.Open()) using (var m = new MemoryStream()) { s.CopyTo(m); return m.ToArray(); }
         }
 
         static string[] MadeFor(string file)

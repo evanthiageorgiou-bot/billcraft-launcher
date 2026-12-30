@@ -21,6 +21,10 @@ namespace BillCraft
         public string Home { get; set; }
         public string Minecraft { get; set; } // null: played by the fast engine
         public string Loader { get; set; }
+        public string LoaderVersion { get; set; }
+        public int MemoryMb { get; set; } // 0: the game's own choice
+        public long PlayedSeconds { get; set; }
+        public DateTime? LastPlayed { get; set; }
         public bool Selected { get; set; }
         public bool BuiltIn { get; set; }
 
@@ -28,8 +32,8 @@ namespace BillCraft
         {
             get
             {
-                if (Minecraft == null) return "Fast engine";
-                return "Java " + Minecraft + (Loader == null ? "" : " with " + LoaderName(Loader));
+                if (Minecraft == null) return BuiltIn ? "26.4, fast engine" : "Fast engine";
+                return Minecraft + (Loader == null ? "" : ", " + LoaderName(Loader));
             }
         }
 
@@ -37,7 +41,14 @@ namespace BillCraft
         public override string ToString() { return Name; }
     }
 
-    class Mod { public string Id, Title, Summary, Author, Number, File, Page, Problem; public long Downloads; }
+    class Mod { public string Id, Title, Summary, Author, Number, File, Page, Problem, Picture, Banner, Minecraft; public long Downloads; }
+
+    class Pack { public string File, Title, Path, Kind; public bool On; }
+    class World { public string Folder, Name, Mode, Version, Path, Icon; public DateTime? Played; public long Size; }
+    class Server { public string Name, Address; }
+    class Shot { public string Name, Path; }
+    class Player { public string Name, Id; public bool Selected; }
+    class Elsewhere { public string Launcher, Name, Minecraft; }
 
     /// Horizon's own command-line program, kept beside BillCraft and run without its window.
     /// It signs the player in, checks that they own Minecraft, and installs and starts the game.
@@ -135,13 +146,20 @@ namespace BillCraft
         }
 
         /// One argument, quoted the way Windows programs read their command line.
-        static string Quote(string text)
+        public static string Quote(string text)
         {
             return "\"" + Regex.Replace(Regex.Replace(text, @"(\\*)""", "$1$1\\\""), @"(\\+)$", "$1$1") + "\"";
         }
 
         // The engine leaves out what a version or mod doesn't have.
         static string Text(Dictionary<string, object> from, string key) { object v; return from.TryGetValue(key, out v) ? v as string : null; }
+        static long Number(Dictionary<string, object> from, string key) { object v; return from.TryGetValue(key, out v) && v != null ? Convert.ToInt64(v) : 0; }
+        static bool Flag(Dictionary<string, object> from, string key) { object v; return from.TryGetValue(key, out v) && true.Equals(v); }
+        static DateTime? Time(Dictionary<string, object> from, string key)
+        {
+            var ms = Number(from, key);
+            return ms == 0 ? (DateTime?)null : new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddMilliseconds(ms).ToLocalTime();
+        }
         static Dictionary<string, object> Part(Dictionary<string, object> from, string key) { object v; return from.TryGetValue(key, out v) ? v as Dictionary<string, object> : null; }
 
         /// The player's versions: BillCraft's own fast one and any they made.
@@ -155,7 +173,8 @@ namespace BillCraft
                 return new GameVersion
                 {
                     Id = Text(i, "id"), Name = own ? "BillCraft 26.4" : Text(i, "name"), Home = Text(i, "home"), Selected = (i.ContainsKey("selected") && true.Equals(i["selected"])),
-                    Minecraft = java == null ? null : Text(java, "minecraft"), Loader = loader == null ? null : Text(loader, "kind"), BuiltIn = own,
+                    Minecraft = java == null ? null : Text(java, "minecraft"), Loader = loader == null ? null : Text(loader, "kind"), LoaderVersion = loader == null ? null : Text(loader, "version"), BuiltIn = own,
+                    MemoryMb = java == null ? 0 : (int)Number(java, "memory_mb"), PlayedSeconds = Number(i, "played_secs"), LastPlayed = Time(i, "last_played_ms"),
                 };
             }).ToList();
         }
@@ -172,19 +191,93 @@ namespace BillCraft
             return (string)Json<Dictionary<string, object>>(made)["id"];
         }
 
-        public Task Select(string version) { return Ask("instance select -- " + Quote(version)); }
         public Task Delete(string version) { return Ask("instance delete -- " + Quote(version)); }
+        public Task Rename(string version, string name) { return Ask("instance rename --json -- " + Quote(version) + " " + Quote(name)); }
+        public Task Memory(string version, int megabytes) { return Ask("instance java --json --memory " + megabytes + " -- " + Quote(version)); }
+        public Task Export(string version, string file) { return Ask("instance export --json --format mrpack --out " + Quote(file) + " -- " + Quote(version)); }
 
-        public async Task<List<Mod>> Search(string version, string text)
+        /// Makes a Java version out of a whole modpack file.
+        public async Task<string> Import(string file, Action<string> says)
         {
-            return (await Rows("mods search --json --kind mod --instance " + Quote(version) + " -- " + Quote(text))).Select(m => new Mod
+            var r = await Run("instance import --java --json -- " + Quote(file), says);
+            if (r.Code != 0) throw new InvalidOperationException(r.LastLine);
+            return (string)Json<Dictionary<string, object>>(r.Output)["id"];
+        }
+
+        public async Task<List<Elsewhere>> Others()
+        {
+            return (await Rows("instance others --json")).Select(o => new Elsewhere { Launcher = Text(o, "launcher"), Name = Text(o, "name"), Minecraft = Text(o, "minecraft") }).ToList();
+        }
+
+        public Task Copy(string name, string minecraft) { return Ask("instance copy-from --json" + (minecraft == null ? "" : " --minecraft " + Quote(minecraft)) + " -- " + Quote(name)); }
+
+        public async Task<List<Player>> Players()
+        {
+            var state = Json<Dictionary<string, object>>(await Ask("account list --json"));
+            return ((ArrayList)state["accounts"]).Cast<Dictionary<string, object>>().Select(a => new Player { Name = Text(a, "name"), Id = Text(a, "uuid"), Selected = Flag(a, "selected") }).ToList();
+        }
+
+        public Task PlayAs(string player) { return Ask("account select -- " + Quote(player)); }
+        public Task SignOut(string player) { return Ask("account sign-out -- " + Quote(player)); }
+
+        public async Task<List<Pack>> Packs(string version, string kind)
+        {
+            return (await Rows("packs list --json --kind " + kind + " --instance " + Quote(version))).Select(p => new Pack
             {
-                Id = Text(m, "id"), Title = Text(m, "title"), Summary = Text(m, "summary"), Author = Text(m, "author"),
-                Downloads = m.ContainsKey("downloads") ? Convert.ToInt64(m["downloads"]) : 0, Page = Text(m, "page"),
-                Problem = Text(m, "blocked") ?? Text(m, "reason"),
+                File = Text(p, "file"), Title = Text(p, "title"), Path = Text(p, "path"), Kind = kind, On = Flag(p, "enabled"),
             }).ToList();
         }
 
+        public Task AddPack(string version, string file) { return Ask("packs add --instance " + Quote(version) + " -- " + Quote(file)); }
+        public Task RemovePack(string version, Pack p) { return Ask("packs remove --kind " + p.Kind + " --instance " + Quote(version) + " -- " + Quote(p.File)); }
+        public Task SwitchPack(string version, Pack p, bool on) { return Ask("packs " + (on ? "on" : "off") + " --kind " + p.Kind + " --instance " + Quote(version) + " -- " + Quote(p.File)); }
+
+        public async Task<List<World>> Worlds(string version)
+        {
+            return (await Rows("worlds list --json --instance " + Quote(version))).Select(w => new World
+            {
+                Folder = Text(w, "folder"), Name = Text(w, "name"), Mode = Text(w, "mode"), Version = Text(w, "version"), Path = Text(w, "path"), Icon = Text(w, "icon"),
+                Played = Time(w, "last_played_ms"), Size = Number(w, "size"),
+            }).ToList();
+        }
+
+        /// What is backup, copy or delete.
+        public Task DoWorld(string what, string version, string folder) { return Ask("worlds " + what + " --instance " + Quote(version) + " -- " + Quote(folder)); }
+
+        public async Task<List<Pack>> DataPacks(string version, string world)
+        {
+            return (await Rows("worlds datapack-list --json --instance " + Quote(version) + " -- " + Quote(world))).Select(p => new Pack
+            {
+                File = Text(p, "file") ?? Text(p, "name"), Title = Text(p, "title") ?? Text(p, "name") ?? Text(p, "file"), Path = Text(p, "path"), Kind = "datapack", On = true,
+            }).ToList();
+        }
+
+        public Task AddDataPack(string version, string world, string file) { return Ask("worlds datapack-add --instance " + Quote(version) + " -- " + Quote(world) + " " + Quote(file)); }
+        public Task RemoveDataPack(string version, string world, string file) { return Ask("worlds datapack-remove --instance " + Quote(version) + " -- " + Quote(world) + " " + Quote(file)); }
+
+        public async Task<List<Server>> Servers(string version)
+        {
+            return (await Rows("multiplayer list --json --instance " + Quote(version))).Select(s => new Server { Name = Text(s, "name"), Address = Text(s, "address") }).ToList();
+        }
+
+        public Task AddServer(string version, string name, string address) { return Ask("multiplayer add --instance " + Quote(version) + " --name " + Quote(name) + " -- " + Quote(address)); }
+        public Task RemoveServer(string version, int position) { return Ask("multiplayer remove --instance " + Quote(version) + " -- " + position); }
+
+        public async Task<List<Shot>> Shots(string version)
+        {
+            return (await Rows("screenshots list --json --instance " + Quote(version))).Select(s => new Shot { Name = Text(s, "name"), Path = Text(s, "path") }).ToList();
+        }
+
+        public Task DeleteShot(string version, string name) { return Ask("screenshots delete --instance " + Quote(version) + " -- " + Quote(name)); }
+
+        public async Task<List<Mod>> Search(string version, string kind, string source, string text)
+        {
+            return (await Rows("mods search --json --kind " + kind + " --source " + source + " --instance " + Quote(version) + " -- " + Quote(text))).Select(m => new Mod
+            {
+                Id = Text(m, "id"), Title = Text(m, "title"), Summary = Text(m, "summary"), Author = Text(m, "author"),
+                Downloads = Number(m, "downloads"), Page = Text(m, "page"), Problem = Text(m, "blocked") ?? Text(m, "reason"),
+            }).ToList();
+        }
         public async Task<List<Mod>> Added(string version)
         {
             return (await Rows("mods list --json --instance " + Quote(version))).Select(m => new Mod
@@ -193,7 +286,11 @@ namespace BillCraft
             }).ToList();
         }
 
-        public Task Add(string version, string mod) { return Ask("mods install --json --instance " + Quote(version) + " -- " + Quote(mod)); }
+        public Task Add(string version, string mod, string source = "modrinth", string world = null)
+        {
+            return Ask("mods install --json --source " + source + (world == null ? "" : " --world " + Quote(world)) + " --instance " + Quote(version) + " -- " + Quote(mod));
+        }
+        public Task<string> UpdateMods(string version) { return Ask("mods update --instance " + Quote(version)); }
         public Task Remove(string version, string mod) { return Ask("mods remove --instance " + Quote(version) + " -- " + Quote(mod)); }
         public Task Switch(string version, string mod, bool on) { return Ask("mods " + (on ? "enable" : "disable") + " --instance " + Quote(version) + " -- " + Quote(mod)); }
 

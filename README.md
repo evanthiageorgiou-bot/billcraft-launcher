@@ -1,14 +1,20 @@
 # BillCraft Launcher
 
-A simple Windows launcher for playing Minecraft: Java Edition 26.4 through [Horizon](https://github.com/horizon-rust/horizon). Pick Turbo, Smooth or Pretty and press Play.
+A Windows launcher for Minecraft: Java Edition. The built-in version plays through [Horizon](https://github.com/horizon-rust/horizon), and you can add modpacks and versions of your own.
 
-![BillCraft Launcher](docs/img/smooth.png)
+![BillCraft Launcher](docs/img/home.png)
 
-You need your own copy of Minecraft: Java Edition. The first time you press Play, BillCraft downloads Horizon's official command-line program, checks it against its published SHA-256, and uses it to sign you in and install the game.
+You need your own copy of Minecraft: Java Edition. The first time you press Launch, BillCraft downloads Horizon's official command-line program, checks it against its published SHA-256, and uses it to sign you in and install the game.
 
-## Versions and mods
+## What it does
 
-My versions makes a version from any Minecraft release, with Fabric, Quilt, Forge or NeoForge and optional speed mods. Mods searches Modrinth. CurseForge mods are downloaded in the browser and dropped into the window.
+- Installs whole Modrinth modpacks, and exports a version as a `.mrpack`
+- Makes versions from any Minecraft release, with Fabric, Quilt, Forge or NeoForge
+- Adds mods, resource packs, shader packs and data packs from Modrinth, or from files such as CurseForge downloads
+- Looks after worlds, screenshots and servers
+- Copies versions from other launchers
+
+The layout is inspired by [X Minecraft Launcher](https://github.com/Voxelum/x-minecraft-launcher). BillCraft's code is its own.
 
 ## Build and install
 

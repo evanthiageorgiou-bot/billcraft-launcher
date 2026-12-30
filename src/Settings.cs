@@ -11,7 +11,6 @@ namespace BillCraft
     {
         public string Id { get; set; }
         public string Title { get; set; }
-        public string Headline { get; set; } // the big words on the card
         public string Blurb { get; set; }
         public string[] Options;   // options.txt
         public string[] Graphics;  // horizon-graphics.txt
@@ -19,17 +18,17 @@ namespace BillCraft
         public static readonly Mode[] All =
         {
             new Mode {
-                Id = "max", Title = "TURBO", Headline = "FULL\nSPEED\nAHEAD.", Blurb = "Turbo gives you the most FPS, with a shorter view and a slightly softer picture.",
+                Id = "max", Title = "Turbo", Blurb = "Most FPS. Shorter view, softer picture.",
                 Options = new[] { "renderDistance:6", "simulationDistance:5", "entityDistanceScaling:0.5", "renderClouds:\"false\"",
                     "particles:2", "entityShadows:false", "biomeBlendRadius:0", "mipmapLevels:0", "cutoutLeaves:false", "weatherRadius:3", "graphicsPreset:\"custom\"" },
                 Graphics = new[] { "preset:custom", "lodDistance:0", "opaqueIce:true", "resolutionScale:75" } },
             new Mode {
-                Id = "smooth", Title = "SMOOTH", Headline = "KEEP IT\nSTEADY.", Blurb = "Smooth keeps the picture sharp, with a medium view distance.",
+                Id = "smooth", Title = "Smooth", Blurb = "Sharp picture, medium view distance.",
                 Options = new[] { "renderDistance:8", "simulationDistance:6", "entityDistanceScaling:0.5", "renderClouds:\"false\"",
                     "particles:2", "entityShadows:false", "biomeBlendRadius:0", "mipmapLevels:0", "cutoutLeaves:false", "weatherRadius:3", "graphicsPreset:\"custom\"" },
                 Graphics = new[] { "preset:custom", "lodDistance:0", "opaqueIce:false", "resolutionScale:100" } },
             new Mode {
-                Id = "pretty", Title = "PRETTY", Headline = "TAKE IN\nTHE\nVIEW.", Blurb = "Pretty adds leaves, clouds and shadows. It has the lowest FPS of the three.",
+                Id = "pretty", Title = "Pretty", Blurb = "Leaves, clouds and shadows. Lowest FPS.",
                 Options = new[] { "renderDistance:12", "simulationDistance:8", "entityDistanceScaling:0.75", "renderClouds:\"fast\"",
                     "particles:1", "entityShadows:true", "biomeBlendRadius:1", "mipmapLevels:2", "cutoutLeaves:true", "weatherRadius:5", "graphicsPreset:\"custom\"" },
                 Graphics = new[] { "preset:custom", "lodDistance:0", "opaqueIce:false", "resolutionScale:100" } },
