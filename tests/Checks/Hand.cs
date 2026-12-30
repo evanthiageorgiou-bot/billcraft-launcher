@@ -34,13 +34,14 @@ class Hand(MainWindow window, string pictures)
     /// Something visible that a screen reader would call this.
     public Control Named(string name) => window.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c.IsEffectivelyVisible && c is Button && AutomationProperties.GetName(c) == name);
 
-    public Task Click(string name) => Click(Get<Control>(name), name);
-    public Task ClickNamed(string name) => Click(Named(name) ?? throw new Exception("nothing called " + name), name);
+    public Task Click(string name) => Click(() => Get<Control>(name), name);
+    public Task ClickNamed(string name) => Click(() => Named(name) ?? throw new Exception("nothing called " + name), name);
 
-    async Task Click(Control c, string name)
+    async Task Click(Func<Control> find, string name)
     {
-        c.BringIntoView();
+        find().BringIntoView();
         await Rest(120);
+        var c = find(); // a list may have been drawn again meanwhile, with new buttons in the same places
         var middle = c.TranslatePoint(new Point(c.Bounds.Width / 2, c.Bounds.Height / 2), window) ?? throw new Exception(name + " isn't on the window");
         // Something lying over it would get a person's click instead.
         var hit = window.InputHitTest(middle) as Visual;
