@@ -1,0 +1,72 @@
+PASS fabric mod into fabric
+PASS fabric mod into quilt
+PASS forge mod into fabric refused
+PASS a damaged file refused
+PASS an old game's settings keep their style
+PASS restore is exact
+PASS a missing system library is named
+PASS a removed file is in the trash
+PASS a wrong fingerprint is refused (0.0s)
+PASS nothing is kept (0.0s)
+PASS nothing was run (0.0s)
+badfile: 3 passed, 0 failed
+::notice title=macOS badfile::3 passed, 0 failed
+PASS the rail lists both versions (0.0s)
+PASS the account shows (0.0s)
+PASS choosing one shows it (0.0s)
+PASS worlds listed (0.0s)
+PASS backs up the right world (0.0s)
+PASS deleting asks first (0.0s)
+PASS cancelling deletes nothing (0.0s)
+PASS yes deletes it (0.0s)
+PASS servers listed (0.0s)
+PASS adds a server (0.0s)
+PASS renames, odd characters and all (0.0s)
+PASS deleting a version asks first (0.0s)
+PASS then deletes it (0.0s)
+PASS BillCraft's own version can't be deleted (0.0s)
+PASS a new version needs a name (0.0s)
+rows: 15 passed, 0 failed
+::notice title=macOS rows::15 passed, 0 failed
+PASS one button sets up and plays (0.0s)
+PASS downloads, then shows the sign-in code (0.0s)
+PASS the game starts (1.7s)
+PASS the window makes room (0.0s)
+PASS the game closes: Ready, window back (4.0s)
+PASS the mode was applied (0.0s)
+PASS plays again (0.9s)
+PASS and is Ready after (3.6s)
+PASS without setting up again (0.0s)
+PASS restore gives the original settings (0.0s)
+newplayer: 10 passed, 0 failed
+::notice title=macOS newplayer::10 passed, 0 failed
+PASS code shown (0.0s)
+PASS cancel works (0.0s)
+PASS look-alike sign-in page refused (0.0s)
+PASS an unprepared game is prepared, then plays (1.0s)
+PASS in that order (0.0s)
+PASS ends Ready (4.1s)
+signin: 6 passed, 0 failed
+::notice title=macOS signin::6 passed, 0 failed
+PASS ready (0.0s)
+PASS setting up shows its step (0.0s)
+PASS and how long it has taken (3.6s)
+PASS deleting works during setup (0.0s)
+PASS the game then starts (6.3s)
+PASS worlds listed while playing (0.0s)
+PASS a playing world is protected (0.0s)
+PASS ends Ready (1.9s)
+meanwhile: 8 passed, 0 failed
+::notice title=macOS meanwhile::8 passed, 0 failed
+::error title=macOS realdownload::the official engine downloads, unpacks and answers [Problem |  |  |  |  | ]
+FAIL the official engine downloads, unpacks and answers  [Problem |  |  |  | ]
+realdownload: 0 passed, 1 failed
+::error title=macOS realdownload::0 passed, 1 failed
+Unhandled exception. System.ArgumentException: The value cannot be an empty string. (Parameter 'path')
+   at System.ArgumentException.ThrowNullOrEmptyException(String argument, String paramName)
+   at System.IO.Path.GetFullPath(String path)
+   at BillCraft.Checks.Entry.Main(String[] args) in /Users/runner/work/billcraft-launcher/billcraft-launcher/tests/Checks/Checks.cs:line 18
+Unhandled exception. System.ArgumentException: The value cannot be an empty string. (Parameter 'path')
+   at System.ArgumentException.ThrowNullOrEmptyException(String argument, String paramName)
+   at System.IO.Path.GetFullPath(String path)
+   at BillCraft.Checks.Entry.Main(String[] args) in /Users/runner/work/billcraft-launcher/billcraft-launcher/tests/Checks/Checks.cs:line 18

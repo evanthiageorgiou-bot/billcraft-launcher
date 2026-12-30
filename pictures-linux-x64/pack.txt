@@ -1,0 +1,59 @@
+  Determining projects to restore...
+  Restored /home/runner/work/billcraft-launcher/billcraft-launcher/app/BillCraft.csproj (in 367 ms).
+  BillCraft -> /home/runner/work/billcraft-launcher/billcraft-launcher/app/bin/Release/net10.0/linux-x64/BillCraft Launcher.dll
+  BillCraft -> /home/runner/work/billcraft-launcher/billcraft-launcher/dist/linux-x64/
+/home/runner/work/billcraft-launcher/billcraft-launcher/dist/linux-x64/appimagetool: OK
+appimagetool, continuous build (git version 81ee1db), build 172 built on 2024-08-08 00:18:46 UTC
+Using architecture x86_64
+/home/runner/work/billcraft-launcher/billcraft-launcher/dist/linux-x64/AppDir should be packaged as /home/runner/work/billcraft-launcher/billcraft-launcher/dist/BillCraft-Launcher-Linux.AppImage
+Deleting pre-existing .DirIcon
+Creating .DirIcon symlink based on information from desktop file
+WARNING: AppStream upstream metadata is missing, please consider creating it
+         in usr/share/metainfo/billcraft-launcher.appdata.xml
+         Please see https://www.freedesktop.org/software/appstream/docs/chap-Quickstart.html#sect-Quickstart-DesktopApps
+         for more information or use the generator at http://output.jsbin.com/qoqukof.
+Generating squashfs...
+Downloading runtime file from https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64
+Downloaded runtime binary of size 944632
+Parallel mksquashfs: Using 4 processors
+Creating 4.0 filesystem on /home/runner/work/billcraft-launcher/billcraft-launcher/dist/BillCraft-Launcher-Linux.AppImage, block size 131072.
+[===============================================================\] 506/506 100%
+
+Exportable Squashfs 4.0 filesystem, zstd compressed, data block size 131072
+	compressed data, compressed metadata, compressed fragments,
+	compressed xattrs, compressed ids
+	duplicates are removed
+Filesystem size 56556.45 Kbytes (55.23 Mbytes)
+	87.95% of uncompressed filesystem size (64308.73 Kbytes)
+Inode table size 688 bytes (0.67 Kbytes)
+	30.12% of uncompressed inode table size (2284 bytes)
+Directory table size 123 bytes (0.12 Kbytes)
+	68.33% of uncompressed directory table size (180 bytes)
+Number of duplicate files found 0
+Number of inodes 8
+Number of files 4
+Number of fragments 1
+Number of symbolic links 1
+Number of device nodes 0
+Number of fifo nodes 0
+Number of socket nodes 0
+Number of directories 3
+Number of hard-links 0
+Number of ids (unique uids + gids) 1
+Number of uids 1
+	root (0)
+Number of gids 1
+	root (0)
+Embedding ELF...
+Marking the AppImage as executable...
+Embedding MD5 digest
+Success
+
+Please consider submitting your AppImage to AppImageHub, the crowd-sourced
+central directory of available AppImages, by opening a pull request
+at https://github.com/AppImage/appimage.github.io
+total 57496
+drwxr-xr-x  3 runner runner     4096 Dec 30 13:15 .
+drwxr-xr-x 10 runner runner     4096 Dec 30 13:14 ..
+-rwxr-xr-x  1 runner runner 58862072 Dec 30 13:15 BillCraft-Launcher-Linux.AppImage
+drwxr-xr-x  3 runner runner     4096 Dec 30 13:15 linux-x64

@@ -1,0 +1,2 @@
+        0x400018 "BillCraft Launcher": ("billcraft-launcher" "BillCraft Launcher")  1200x780+1+20  +101+80
+colours on screen: 18662

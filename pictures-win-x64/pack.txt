@@ -1,0 +1,9 @@
+  Determining projects to restore...
+  Restored D:\a\billcraft-launcher\billcraft-launcher\app\BillCraft.csproj (in 560 ms).
+  BillCraft -> D:\a\billcraft-launcher\billcraft-launcher\app\bin\Release\net10.0\win-x64\BillCraft Launcher.dll
+  BillCraft -> D:\a\billcraft-launcher\billcraft-launcher\dist\win-x64\
+total 64216
+drwxr-xr-x 1 runneradmin 197121        0 Dec 30 13:16 .
+drwxr-xr-x 1 runneradmin 197121        0 Dec 30 13:14 ..
+-rwxr-xr-x 1 runneradmin 197121 65750798 Dec 30 13:16 BillCraft-Launcher-Windows.exe
+drwxr-xr-x 1 runneradmin 197121        0 Dec 30 13:16 win-x64
