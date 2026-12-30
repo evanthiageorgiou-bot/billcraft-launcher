@@ -10,10 +10,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: windows-latest, rid: win-x64 }
-          - { os: ubuntu-latest, rid: linux-x64 }
-          - { os: macos-latest, rid: osx-arm64 }
-          - { os: macos-15-intel, rid: osx-x64 }
+          - { os: macos-15, rid: osx-arm64 }
+          - { os: macos-26, rid: osx-arm64 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     env: { DOTNET_NOLOGO: 1, DOTNET_CLI_TELEMETRY_OPTOUT: 1 }
@@ -51,9 +49,9 @@ jobs:
         run: bash packaging/open.sh ${{ matrix.rid }} 2>&1 | tee run/open.txt
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "pictures-${{ matrix.rid }}", path: "run/**/pictures/*.png\nrun/screen/*\nrun/*.txt" }
+        with: { name: "pictures-${{ matrix.os }}", path: "run/**/pictures/*.png\nrun/screen/*\nrun/*.txt" }
       - uses: actions/upload-artifact@v4
-        with: { name: "download-${{ matrix.rid }}", path: "dist/BillCraft-Launcher-*" }
+        with: { name: "download-${{ matrix.os }}", path: "dist/BillCraft-Launcher-*" }
   pictures:
     if: always() && github.ref == 'refs/heads/cross-platform'
     needs: build
