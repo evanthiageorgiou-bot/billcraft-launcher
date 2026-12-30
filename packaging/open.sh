@@ -4,7 +4,6 @@ set -uo pipefail
 rid=$1; root=$(cd "$(dirname "$0")/.." && pwd); mkdir -p "$root/run/screen"; cd "$root/run/screen"
 case $rid in
   linux-*)
-    sudo apt-get update -qq; sudo apt-get install -y -qq xvfb imagemagick x11-utils openbox >/dev/null
     export DISPLAY=:77; Xvfb :77 -screen 0 1400x900x24 >/dev/null 2>&1 & sleep 2; openbox >/dev/null 2>&1 &
     chmod +x "$root"/dist/*.AppImage; APPIMAGE_EXTRACT_AND_RUN=1 "$root"/dist/BillCraft-Launcher-Linux.AppImage > log.txt 2>&1 & sleep 15
     xwininfo -root -tree | grep -i billcraft | tee window.txt; import -window root screen.png

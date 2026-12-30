@@ -48,7 +48,11 @@ public partial class MainWindow
         CreateText.Text = "";
         Motion.Panel(CreatePanel, true);
         NewName.Focus();
-        if (!engine.Present) Work(async () => { await GetEngine(); await LoadVersions(); FillMinecrafts(); return null; });
+        if (!engine.Present) Work(async () =>
+        {
+            try { await GetEngine(); await LoadVersions(); FillMinecrafts(); return null; }
+            catch (Exception e) { CreateText.Text = "That didn't work: " + e.Message; throw; } // the message below is behind this dialog
+        });
         else if (NewMinecraft.ItemCount == 0) FillMinecrafts();
     }
 

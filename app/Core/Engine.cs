@@ -77,7 +77,14 @@ class Engine
         return r.Output;
     }
 
-    static string Reason(Result r) => r.LastLine.StartsWith("error: ") ? r.LastLine[7..] : r.LastLine;
+    /// Why a command failed, in words that help.
+    public static string Reason(Result r)
+    {
+        const string missing = "error while loading shared libraries: ";
+        var at = r.LastLine.IndexOf(missing, StringComparison.Ordinal);
+        if (at >= 0) return "the game engine needs " + r.LastLine[(at + missing.Length)..].Split(':')[0] + ", which this computer doesn't have. Install it with your system's software app and try again.";
+        return r.LastLine == "" ? "the game engine stopped with code " + r.Code + "." : r.LastLine.StartsWith("error: ") ? r.LastLine[7..] : r.LastLine;
+    }
     async Task<List<JsonNode>> Rows(params string[] arguments) => Json.Parse(await Ask(arguments)).Items().ToList();
 
     // Accounts

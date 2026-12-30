@@ -335,6 +335,7 @@ static class Files
         Expect("an old game's settings keep their style", File.ReadAllText(options) == "renderDistance:6\r\nrenderClouds:false\r\nlang:x\r\n");
         s.Restore();
         Expect("restore is exact", File.ReadAllText(options) == "renderDistance:16\r\nrenderClouds:true\r\nlang:x\r\n" && !s.HasBackup);
+        Expect("a missing system library is named", BillCraft.Engine.Reason(new BillCraft.Engine.Result { Code = 127, LastLine = "/x/horizon-launcher: error while loading shared libraries: libxkbcommon-x11.so.0: cannot open" }).StartsWith("the game engine needs libxkbcommon-x11.so.0, which"));
         if (!OperatingSystem.IsWindows())
         {
             var gone = Path.Combine(folder, "billcraft-check " + Guid.NewGuid() + ".jar");

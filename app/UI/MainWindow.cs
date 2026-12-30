@@ -428,7 +428,7 @@ public partial class MainWindow : Window
 
     static void Check(Engine.Result r)
     {
-        if (r.Code != 0) throw new InvalidOperationException(r.LastLine == "" ? "the game stopped with code " + r.Code + "." : r.LastLine);
+        if (r.Code != 0) throw new InvalidOperationException(Engine.Reason(r));
     }
 
     // The account
