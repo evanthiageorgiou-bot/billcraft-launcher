@@ -16,6 +16,7 @@ static class Entry
     public static int Main(string[] args)
     {
         var (scenario, folder, engine) = (args[0], Path.GetFullPath(args[1]), Path.GetFullPath(args[2]));
+        Report.Scenario = scenario;
         var s = new Scene(scenario, folder, engine);
         s.Prepare();
         if (scenario == "files") return Files.Check(folder) ? 0 : 1;
@@ -123,9 +124,10 @@ class Scene(string scenario, string folder, string engine)
                 "realdownload" => RealDownload(h), "realmods" => RealMods(h), "realpack" => RealPack(h), _ => throw new Exception("no such scenario"),
             });
         }
-        catch (Exception e) { h.Failed++; Console.WriteLine("FAIL " + e.Message); h.Picture("stopped"); }
+        catch (Exception e) { Report.Say(true, e + "\nasked: " + string.Join(" > ", Log.TakeLast(8))); h.Failed++; Console.WriteLine("FAIL " + e.Message); h.Picture("stopped"); }
         window.Close();
         Console.WriteLine($"{scenario}: {h.Passed} passed, {h.Failed} failed");
+        Report.Say(h.Failed > 0, $"{h.Passed} passed, {h.Failed} failed");
         return h.Failed;
     }
 

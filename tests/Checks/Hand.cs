@@ -8,6 +8,17 @@ using Avalonia.VisualTree;
 
 namespace BillCraft.Checks;
 
+/// On GitHub, results also go on the run's own page.
+static class Report
+{
+    public static string Scenario = "";
+    public static void Say(bool bad, string what)
+    {
+        if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true")
+            Console.WriteLine($"::{(bad ? "error" : "notice")} title={Environment.GetEnvironmentVariable("RUNNER_OS")} {Scenario}::{what.Replace("\r", "").Replace("\n", "%0A")}");
+    }
+}
+
 /// Uses the window the way a person does: looks for things on it and clicks them with a mouse.
 class Hand(MainWindow window, string pictures)
 {
@@ -56,6 +67,7 @@ class Hand(MainWindow window, string pictures)
             if (Environment.TickCount64 - began > seconds * 1000)
             {
                 Failed++;
+                Report.Say(true, $"{what} [{Text("Badge")} | {Text("Status")} | {Text("SetupText")} | {Text("SetupNote")} | {Text("FoundText")} | {Text("OwnedCount")}]");
                 Console.WriteLine($"FAIL {what}  [{Text("Badge")} | {Text("Status")} | {Text("SetupText")} | {Text("FoundText")} | {Text("OwnedCount")}]");
                 Picture("fail-" + Failed);
                 return;

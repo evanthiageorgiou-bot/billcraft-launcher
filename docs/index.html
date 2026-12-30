@@ -22,7 +22,7 @@
       <a href="#start">Get started</a>
       <a href="#questions">Questions</a>
     </nav>
-    <a class="btn small lime" href="download/BillCraft-Launcher.exe" download>Download</a>
+    <a class="btn small lime" href="#download">Download</a>
   </div>
 </header>
 
@@ -34,10 +34,10 @@
         <p class="lead">Your world. Your rules. <em>Your launcher.</em></p>
         <p class="body">Install whole modpacks, add mods and shaders, and keep every version in its own place. Then press Launch.</p>
         <div class="actions">
-          <a class="btn orange" href="download/BillCraft-Launcher.exe" download>Download for Windows</a>
-          <a class="btn plain" href="#start">How to start</a>
+          <a class="btn orange" id="main-download" href="https://github.com/evanthiageorgiou-bot/billcraft-launcher/releases/latest/download/BillCraft-Launcher-Windows.exe">Download for Windows</a>
+          <a class="btn plain" href="#download">All downloads</a>
         </div>
-        <p class="note">You need your own copy of Minecraft: Java Edition.</p>
+        <p class="note">For Windows, Mac and Linux. You need your own copy of Minecraft: Java Edition.</p>
       </div>
       <div class="stage">
         <div class="frame">
@@ -98,11 +98,16 @@
     <div class="wrap">
       <h2>Start playing.</h2>
       <ol>
-        <li><h3>Download</h3><p>Get BillCraft Launcher and open it. There is nothing to unzip.</p></li>
+        <li><h3>Download</h3><p>Get BillCraft for your computer below and open it. On a Mac, drag it into Applications first.</p></li>
         <li><h3>Press Launch</h3><p>The first time, BillCraft downloads the game for you. That can take several minutes.</p></li>
         <li><h3>Sign in once</h3><p>BillCraft shows a code to paste on Microsoft's own page. Use the account that owns Minecraft, and the game opens.</p></li>
       </ol>
-      <a class="btn orange" href="download/BillCraft-Launcher.exe" download>Download for Windows</a>
+      <h2 id="download">Download</h2>
+      <div class="gets">
+        <div><h3>Windows</h3><p>Windows 10 or 11, 64-bit</p><a class="btn orange" href="https://github.com/evanthiageorgiou-bot/billcraft-launcher/releases/latest/download/BillCraft-Launcher-Windows.exe">Get for Windows</a></div>
+        <div><h3>Mac</h3><p>macOS 13 or newer</p><a class="btn orange" href="https://github.com/evanthiageorgiou-bot/billcraft-launcher/releases/latest/download/BillCraft-Launcher-Mac-AppleSilicon.dmg">Apple chip (M1 or newer)</a><a class="btn orange" href="https://github.com/evanthiageorgiou-bot/billcraft-launcher/releases/latest/download/BillCraft-Launcher-Mac-Intel.dmg">Intel chip</a></div>
+        <div><h3>Linux</h3><p>64-bit, as an AppImage</p><a class="btn orange" href="https://github.com/evanthiageorgiou-bot/billcraft-launcher/releases/latest/download/BillCraft-Launcher-Linux.AppImage">Get for Linux</a></div>
+      </div>
     </div>
   </section>
 
@@ -122,14 +127,17 @@
         <p>No. The built-in BillCraft 26.4 runs on Horizon. Versions you make are the normal Java game with the mods you choose, so they can be slower, but they can use Java mods.</p>
       </details>
       <details>
-        <summary>Will Windows warn me about the download?</summary>
-        <p>It might. The app isn't signed with a paid certificate, so Windows can say the publisher is unknown. If you'd rather not run it, you can read the code and build it yourself from the source.</p>
+        <summary>My computer warns me when I open it. Why?</summary>
+        <p>The app isn't signed with a paid certificate, so your computer doesn't know who made it. On Windows, choose More info, then Run anyway. On a Mac, open System Settings, then Privacy &amp; Security, and choose Open Anyway. If you'd rather not, you can read the code and build it yourself.</p>
+      </details>
+      <details>
+        <summary>How do I open it on Linux?</summary>
+        <p>Right-click the file, open Properties, and allow it to run as a program. Then double-click it.</p>
       </details>
       <details>
         <summary>Which computers does it work on?</summary>
-        <p>It was made and tested on 64-bit Windows 11. Windows 10 may work but hasn't been tested. There is no Mac or Linux version.</p>
-      </details>
-    </div>
+        <p>64-bit Windows, Macs with an Apple or Intel chip, and 64-bit Linux. Every release is built and tested automatically on all of them. The tests don't sign in, so they can't start the real game.</p>
+      </details>    </div>
   </section>
 </main>
 
@@ -148,6 +156,12 @@
     source.href = `https://github.com/${owner[1]}/${location.pathname.split('/')[1]}`;
     source.hidden = false;
   }
+
+  // The big button offers the download for this computer.
+  const main = document.getElementById('main-download');
+  const files = "https://github.com/evanthiageorgiou-bot/billcraft-launcher/releases/latest/download/BillCraft-Launcher-";
+  if (/Mac/.test(navigator.platform) && !navigator.maxTouchPoints) { main.textContent = 'Download for Mac'; main.href = '#download'; }
+  else if (/Linux/.test(navigator.platform) && !/Android/.test(navigator.userAgent)) { main.textContent = 'Download for Linux'; main.href = files + 'Linux.AppImage'; }
 
   // The picture on the right follows the feature being read.
   const shots = document.querySelectorAll('.shots img');

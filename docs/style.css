@@ -111,3 +111,9 @@ footer p + p { margin-top: 8px; }
   html { scroll-behavior: auto; }
   * { transition: none !important; }
 }
+
+.start h2 + .gets { margin-top: 36px; }
+.gets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px; }
+.gets p { color: #bfc6b8; margin: 6px 0 20px; }
+.gets .btn { margin: 0 12px 14px 0; }
+@media (max-width: 900px) { .gets { grid-template-columns: 1fr; } }

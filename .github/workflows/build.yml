@@ -32,6 +32,7 @@ jobs:
           for s in files badfile rows newplayer signin meanwhile; do run/checks/Checks $s run/$s "$stub" || bad=1; done
           exit $bad
       - name: Test with the real engine
+        if: always()
         run: |
           bad=0
           run/checks/Checks realdownload run/realdownload none || bad=1
@@ -48,6 +49,19 @@ jobs:
         with: { name: "pictures-${{ matrix.rid }}", path: "run/**/pictures/*.png\nrun/screen/*" }
       - uses: actions/upload-artifact@v4
         with: { name: "download-${{ matrix.rid }}", path: "dist/BillCraft-Launcher-*" }
+  pictures:
+    if: always() && github.ref == 'refs/heads/cross-platform'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: pictures-*, path: pictures }
+      - name: Keep the newest pictures on a branch of their own
+        run: |
+          cd pictures; git init -q -b test-pictures; git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -q -m "Pictures from run $GITHUB_RUN_NUMBER"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" test-pictures
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build
